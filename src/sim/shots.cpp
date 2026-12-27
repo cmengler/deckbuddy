@@ -585,13 +585,13 @@ int run_shots(const std::string &dir)
   web.label2 = MSG_WEB_LABEL_CODE;
   web.value2 = "abcd-efgh";
 
-  ui_message(MSG_STARTING_TITLE, MSG_STARTING_BODY);
+  ui_loading(MSG_STARTING_BODY);
   if (!save(dir, "msg-01-starting")) return 1;
   ui_message(MSG_SETUP_TITLE, MSG_SETUP_HOLD_BODY);
   if (!save(dir, "msg-02-setup-hold")) return 1;
   ui_code(wifi);
   if (!save(dir, "msg-03-wifi-setup")) return 1;
-  ui_message(MSG_CONNECTING_TITLE, MSG_CONNECTING_WIFI, true);
+  ui_loading(MSG_CONNECTING_WIFI);
   if (!save(dir, "msg-04-joining-wifi")) return 1;
   ui_code(web); // a new panel: nothing to cancel back to
   if (!save(dir, "msg-05-web-first")) return 1;
@@ -601,7 +601,7 @@ int run_shots(const std::string &dir)
   if (!save(dir, "msg-06-web-later")) return 1;
   ui_message_buttons(MSG_WEB_CANCEL); // a panel with capacitive touch has nothing to calibrate
   if (!save(dir, "msg-06-web-later-capacitive")) return 1;
-  ui_message(MSG_CONNECTING_TITLE, MSG_CONNECTING_BAMBUDDY, true);
+  ui_loading(MSG_CONNECTING_BAMBUDDY);
   if (!save(dir, "msg-07-asking-bambuddy")) return 1;
   const struct {
     const char *file, *title, *body;

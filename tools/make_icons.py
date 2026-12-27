@@ -61,6 +61,13 @@ ICONS = {
     "icon_backspace": ("backspace.svg", 24),
 }
 
+# The logo on the loading screen, by width: its two words are wider than they are high.
+LOGO = {
+    "logo_mark": ("logo_mark.svg", 88),
+    "logo_deck": ("logo_deck.svg", 119),
+    "logo_buddy": ("logo_buddy.svg", 159),
+}
+
 TOKEN = re.compile(r"[MmLlHhVvCcSsAaZz]|[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?")
 ARGS = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "A": 7, "Z": 0}
 
@@ -212,7 +219,7 @@ def attr(tag, name, default=None):
 
 
 def read_svg(path):
-    """Returns (viewbox size, polygons, stroke width or None) for a square icon."""
+    """Returns (viewbox width and height, polygons, stroke width or None)."""
     text = path.read_text()
     box = [float(v) for v in re.search(r'viewBox="([^"]+)"', text).group(1).split()]
     svg = re.search(r"<svg\b[^>]*>", text).group(0)
@@ -231,12 +238,12 @@ def read_svg(path):
         h = float(attr(tag, "height", "0"))
         rx = float(attr(tag, "rx", attr(tag, "ry", "0")))
         polys.append((rounded_rect(x, y, w, h, rx), True))
-    return box[2], polys, stroke
+    return box[2:], polys, stroke
 
 
 def rasterise(view, polys, SIZE):
-    """Non-zero fill, one scanline per sample row."""
-    scale = SIZE / view
+    """Non-zero fill, one scanline per sample row. SIZE is the width."""
+    scale = SIZE / view[0]
     edges = []
     for poly, _closed in polys:
         pts = [(x * scale, y * scale) for x, y in poly]
@@ -245,7 +252,7 @@ def rasterise(view, polys, SIZE):
                 edges.append((x0, y0, x1, y1))
 
     rows = []
-    for py in range(SIZE):
+    for py in range(round(view[1] * scale)):
         hits = [0] * SIZE
         for sy in range(SAMPLES):
             y = py + (sy + 0.5) / SAMPLES
@@ -274,7 +281,7 @@ def dist_point_seg(px, py, x0, y0, x1, y1):
 
 def rasterise_stroke(view, polys, SIZE, stroke_width):
     """Round-capped stroke: a sample is ink when it is within half the stroke of any segment."""
-    scale = SIZE / view
+    scale = SIZE / view[0]
     radius = stroke_width * scale / 2.0
     segs = []
     for poly, closed in polys:
@@ -298,13 +305,13 @@ def rasterise_stroke(view, polys, SIZE, stroke_width):
 
 
 def c_array(name, rows):
-    SIZE = len(rows)
+    WIDTH, HEIGHT = len(rows[0]), len(rows)
     body = ",\n".join("  " + ", ".join(f"0x{v:02x}" for v in row) for row in rows)
     return (
         f"static const uint8_t {name}_map[] = {{\n{body}\n}};\n\n"
         f"const lv_image_dsc_t {name} = {{\n"
         f"  .header = {{.magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_A8, "
-        f".w = {SIZE}, .h = {SIZE}, .stride = {SIZE}}},\n"
+        f".w = {WIDTH}, .h = {HEIGHT}, .stride = {WIDTH}}},\n"
         f"  .data_size = sizeof({name}_map),\n"
         f"  .data = {name}_map,\n"
         f"}};\n"
@@ -317,11 +324,12 @@ def main():
         "// Icons: Google Material Icons (thumb_up, thumb_down, build, warning, power, wifi_off,\n"
         "// tune, pan_tool, play_arrow, pause), Apache License 2.0, see tools/icons/LICENSE.txt.\n"
         "// Modified: the SVG paths are rasterised into 8-bit alpha masks.\n"
+        "// logo: drawn for this project, with letters from Fredoka, SIL Open Font License 1.1.\n"
         "// spool: drawn for this project. print and nfc: outline icons from the 480 home mockup.\n"
         "// queue, trash, edit, arrows, users, clock, calendar, rotate_ccw, chevron_right, close, check: Lucide, ISC License, see tools/icons/LUCIDE-LICENSE.txt.\n"
         '#include "ui/icons.h"\n'
     ]
-    for name, (file, size) in ICONS.items():
+    for name, (file, size) in (ICONS | LOGO).items():
         view, polys, stroke = read_svg(ROOT / "tools" / "icons" / file)
         rows = rasterise_stroke(view, polys, size, stroke) if stroke else rasterise(view, polys, size)
         parts.append(c_array(name, rows))

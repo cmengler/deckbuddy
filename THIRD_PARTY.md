@@ -21,4 +21,7 @@ notice is in `NOTICE`. It builds on:
 | SDL2 and libcurl | Desktop simulator | zlib and curl licenses |
 | [Unity](https://github.com/ThrowTheSwitch/Unity) | Unit tests only | MIT |
 
+The logo is drawn for this project; the letters of its name are outlines of the
+[Fredoka](https://github.com/hafontia/Fredoka-One) typeface (SIL Open Font License 1.1).
+
 The spool symbol is drawn for this project. The print and NFC icons come from the 480 home mockup.
