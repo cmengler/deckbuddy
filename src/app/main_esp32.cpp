@@ -82,10 +82,10 @@ static bool run_wifi_portal()
 static bool join_saved_wifi()
 {
   if (WiFi.status() == WL_CONNECTED) return true;
-  ui_message(MSG_CONNECTING_TITLE, MSG_CONNECTING_WIFI, true);
+  ui_loading(MSG_CONNECTING_WIFI);
   WiFi.begin();
   for (uint32_t t = millis(); millis() - t < WIFI_WAIT_MS && WiFi.status() != WL_CONNECTED; delay(10))
-    display_loop(); // keeps the spinner turning
+    display_loop(); // keeps the bar moving
   return WiFi.status() == WL_CONNECTED;
 }
 
@@ -175,7 +175,7 @@ void setup()
   const bool asked = settings_take_setup_request();
   // A new panel goes into setup anyway; asking it to touch the screen would only confuse.
   const bool offerSetup = settings.complete() && !asked;
-  if (offerSetup) ui_message(MSG_STARTING_TITLE, MSG_STARTING_BODY);
+  if (offerSetup) ui_loading(MSG_STARTING_BODY);
 
   TouchCal cal;
   bool haveCal = settings_load_touch(cal);
@@ -187,7 +187,10 @@ void setup()
   // chosen by how long the finger stays, not where it is, so this works even when the
   // calibration is far off.
   bool touched = false, force = asked;
-  for (uint32_t t = millis(); offerSetup && millis() - t < 2000 && !touched; delay(20)) touched = display_touched();
+  for (uint32_t t = millis(); offerSetup && millis() - t < 2000 && !touched; delay(20)) {
+    display_loop(); // keeps the bar moving
+    touched = display_touched();
+  }
   if (touched && !resistive) {
     force = true;
   } else if (touched) {
@@ -207,7 +210,7 @@ void setup()
   connect(force);
 
   start_ota();
-  ui_message(MSG_CONNECTING_TITLE, MSG_CONNECTING_BAMBUDDY, true);
+  ui_loading(MSG_CONNECTING_BAMBUDDY);
   if (!bambuddy_begin()) ui_message("Out of memory", "Restart the panel to reconnect.");
   nfc_begin();
 }

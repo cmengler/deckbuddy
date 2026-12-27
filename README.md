@@ -1,4 +1,9 @@
-# Deckbuddy
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo-light.svg" alt="Deckbuddy" width="420">
+  </picture>
+</h1>
 
 Deckbuddy is a 480×272 touch panel for your 3D printers. It connects to your
 [Bambuddy](https://github.com/maziggy/bambuddy) or

@@ -3,7 +3,7 @@
 // Those with a % are snprintf formats; the comment says what goes in.
 #pragma once
 
-#define MSG_STARTING_TITLE "Starting"
+// On the loading screen.
 #define MSG_STARTING_BODY "Touch the screen now for setup."
 
 #define MSG_SETUP_TITLE "Setup"
@@ -19,7 +19,7 @@
 #define MSG_WIFI_LABEL_PASSWORD "password"
 #define MSG_WIFI_NOTE "then choose your WiFi"
 
-#define MSG_CONNECTING_TITLE "Connecting"
+// On the loading screen too.
 #define MSG_CONNECTING_WIFI "Joining WiFi..."
 #define MSG_CONNECTING_BAMBUDDY "Asking Bambuddy..."
 

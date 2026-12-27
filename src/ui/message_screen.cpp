@@ -3,6 +3,7 @@
 #include "ui/components/button.h"
 #include "ui/components/header.h"
 #include "ui/fonts.h"
+#include "ui/icons.h"
 #include "ui/metrics.h"
 #include "ui/notice.h"
 #include "ui/parts.h"
@@ -17,7 +18,7 @@
 static const int HEADER = 40; // units
 static const int BUTTONS_Y = 272 - PAD - BUTTON_H;
 
-static lv_obj_t *msgBox, *calBox;
+static lv_obj_t *msgBox, *calBox, *loadBox, *lblLoad;
 static lv_obj_t *lblMsgTitle, *msgMid, *spinner, *lblMsgBody, *codeBox, *qrFrame, *qr, *lblCode[5], *msgBtnRow;
 static UiButton btnMsg[2];
 static int msgPressed = 0;
@@ -158,10 +159,58 @@ static void drop_calibration()
   calBox = nullptr;
 }
 
+// The loading screen, in mockup pixels: the logo, its name, a bar that keeps moving, and a line of text.
+static void build_loading()
+{
+  if (loadBox) return;
+  const int MARK_Y = 24, NAME_Y = 122, BAR_Y = 194, NOTE_Y = 214;
+  const int TRACK_W = 160, TRACK_H = 4, SLIDER_W = 48;
+  loadBox = make_screen();
+  lv_obj_align(ui_icon(loadBox, &logo_mark, C_LOGO), LV_ALIGN_TOP_MID, 0, print_px(MARK_Y));
+  // The two words are drawn to touch: "buddy" starts where "deck" ends, less its one spare column.
+  lv_obj_t *name = ui_plain(loadBox);
+  const int deckW = logo_deck.header.w - 1;
+  lv_obj_set_size(name, deckW + logo_buddy.header.w, logo_deck.header.h);
+  lv_obj_align(name, LV_ALIGN_TOP_MID, 0, print_px(NAME_Y));
+  ui_icon(name, &logo_deck, C_WHITE);
+  lv_obj_set_x(ui_icon(name, &logo_buddy, C_LOGO), deckW);
+
+  lv_obj_t *track = ui_plain(loadBox);
+  lv_obj_set_size(track, print_px(TRACK_W), print_px(TRACK_H));
+  lv_obj_align(track, LV_ALIGN_TOP_MID, 0, print_px(BAR_Y));
+  paint(track, C_PRINT_TRACK, C_PRINT_TRACK, print_px(TRACK_H / 2));
+  lv_obj_set_style_border_width(track, 0, 0);
+  lv_obj_t *slider = ui_plain(track);
+  lv_obj_set_size(slider, print_px(SLIDER_W), print_px(TRACK_H));
+  paint(slider, C_LOGO, C_LOGO, print_px(TRACK_H / 2));
+  lv_obj_set_style_border_width(slider, 0, 0);
+  lv_anim_t a; // LVGL ends it when the slider is deleted
+  lv_anim_init(&a);
+  lv_anim_set_var(&a, slider);
+  lv_anim_set_exec_cb(&a, [](void *o, int32_t x) { lv_obj_set_x(static_cast<lv_obj_t *>(o), x); });
+  lv_anim_set_values(&a, 0, print_px(TRACK_W - SLIDER_W));
+  lv_anim_set_duration(&a, 900);
+  lv_anim_set_playback_duration(&a, 900);
+  lv_anim_set_path_cb(&a, lv_anim_path_ease_in_out);
+  lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
+  lv_anim_start(&a);
+
+  lblLoad = middle(text(loadBox, Text::Body, C_PRINT_WAIT, ""));
+  lv_obj_set_y(lblLoad, print_px(NOTE_Y));
+}
+
+static void drop_loading()
+{
+  if (!loadBox) return;
+  lv_obj_delete(loadBox);
+  loadBox = nullptr;
+}
+
 static void show_message_screen(const char *title, bool code)
 {
   build_message();
   drop_calibration();
+  drop_loading();
   lv_label_set_text(lblMsgTitle, title);
   ui_show(msgMid, !code);
   ui_show(codeBox, code);
@@ -169,6 +218,17 @@ static void show_message_screen(const char *title, bool code)
   msgPressed = 0;
   cover();
   ui_session.shownSeq = UINT32_MAX; // the status screen redraws when it comes back
+}
+
+void ui_loading(const char *note)
+{
+  build_loading();
+  drop_message();
+  drop_calibration();
+  lv_label_set_text(lblLoad, note);
+  cover();
+  ui_session.shownSeq = UINT32_MAX;
+  lv_refr_now(nullptr);
 }
 
 // The middle of a plain message: as tall as the room above the buttons, when there are any.
@@ -239,6 +299,7 @@ void ui_calibrate(int step, int total, int x, int y)
   snprintf(buf, sizeof(buf), "Tap the centre of the cross (%d of %d).\nA fingernail or stylus works best.", step, total);
   build_calibration();
   drop_message();
+  drop_loading();
   lv_label_set_text(lblCal, buf);
   lv_obj_set_pos(crossH, x - CROSS_LEN / 2, y - CROSS_THICK / 2);
   lv_obj_set_pos(crossV, x - CROSS_THICK / 2, y - CROSS_LEN / 2);
@@ -250,10 +311,11 @@ void ui_calibrate(int step, int total, int x, int y)
 
 void ui_message_begin(void (*coverUp)()) { cover = coverUp; }
 
-bool ui_message_showing() { return msgBox != nullptr; }
+bool ui_message_showing() { return msgBox || loadBox; }
 
 void ui_message_drop()
 {
   drop_message();
   drop_calibration();
+  drop_loading();
 }
