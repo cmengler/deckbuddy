@@ -57,11 +57,10 @@ void resolve_number_pad(int number, int total, const Spool &first, NumberPadOut 
   snprintf(out.sub, sizeof(out.sub), "%s%s%s", first.material, first.material[0] && left[0] ? " \xC2\xB7 " : "", left);
 }
 
-void assign_begin(AssignPicks &p, int printer, bool named)
+void assign_begin(AssignPicks &p, int printer)
 {
   p = AssignPicks();
   p.printer = printer;
-  p.named = named;
 }
 
 void assign_retry(AssignPicks &p)
@@ -97,11 +96,10 @@ void assign_choose_slot(AssignPicks &p, int code)
   assign_retry(p);
 }
 
-void assign_sent(AssignPicks &p, int index, const Spool &sp)
+void assign_sent(AssignPicks &p, const Spool &sp)
 {
   assign_retry(p);
   p.sentSlot = p.slot;
-  p.sentNumber = index + 1;
   p.sentSpool = sp;
 }
 
@@ -129,8 +127,7 @@ void assign_result(AssignPicks &p, Command cmd, bool ok, const char *toast, char
     return;
   }
   char slot[12];
-  if (p.named) name_slot(slot, sizeof(slot), p.sentSlot);
-  else snprintf(slot, sizeof(slot), "%d", p.sentNumber);
+  name_slot(slot, sizeof(slot), p.sentSlot);
   snprintf(notice, size, removed ? "Spool removed from slot %s" : "Spool assigned to slot %s", slot);
 }
 
@@ -140,7 +137,6 @@ void assign_input(const AssignPicks &p, const Snapshot &s, bool assigning, bool 
   in.printer = p.printer > 0;
   in.spool = p.spool;
   in.page = p.page;
-  in.named = p.named;
   in.inFlight = assigning && p.done == AssignDone::None;
   in.removing = removing && p.done == AssignDone::None;
   in.settling = (assigning || removing) && p.done != AssignDone::None;
@@ -219,9 +215,7 @@ void resolveAssign(const AssignIn &in, AssignOut &out)
       AssignTile &t = out.tiles[out.tileCount++];
       const AssignSlotIn &s = in.slots[at];
       t.shown = true;
-      t.number = at + 1;
-      if (in.named) snprintf(t.label, sizeof(t.label), "SLOT %s", s.name);
-      else snprintf(t.label, sizeof(t.label), "SLOT %d", t.number);
+      snprintf(t.label, sizeof(t.label), "SLOT %s", s.name);
       t.assigned = at == in.assigned;
       if (t.assigned) snprintf(t.label + strlen(t.label), sizeof(t.label) - strlen(t.label), " \xC2\xB7 ASSIGNED");
       t.empty = s.empty || !s.type[0];
@@ -244,9 +238,7 @@ void resolveAssign(const AssignIn &in, AssignOut &out)
   const bool picked = both && chosen;
   const bool there = picked && in.spoolId > 0 && in.slots[in.selected].spool == in.spoolId;
 
-  char slot[12] = "";
-  if (picked && in.named) copy(slot, sizeof(slot), in.slots[in.selected].name);
-  else snprintf(slot, sizeof(slot), "%d", in.selected + 1);
+  const char *slot = picked ? in.slots[in.selected].name : "";
 
   // Also without a spool to put in its place. It doesn't say which slot, so that has to be in view.
   out.showRemove = chosen && in.selected / ASSIGN_PAGE == out.page && in.slots[in.selected].spool > 0;

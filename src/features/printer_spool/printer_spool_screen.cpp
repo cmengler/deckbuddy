@@ -183,7 +183,7 @@ static void assign_tap(int)
   } else {
     const Assignment *a = assignment_of(lastSnap, lastSnap.slots[at]);
     if (a && a->spoolId == spool.id) return; // the button says so
-    assign_sent(picks, at, spool);
+    assign_sent(picks, spool);
     ui_send(Command::AssignSpool, spool.id, picks.slot);
   }
   ui_redraw_soon();
@@ -198,7 +198,7 @@ static void remove_fire(UiButton &)
 {
   const int at = chosen_slot();
   if (at < 0 || ui_busy()) return;
-  assign_sent(picks, at);
+  assign_sent(picks);
   ui_send(Command::UnassignSpool, 0, picks.slot);
   if (ui_busy()) { // at once: the finger is still down, which holds back the redraw
     draw_remove("Removing...", false);
@@ -425,7 +425,7 @@ static void begin(int printer)
 {
   fromPrinter = printer;
   claim = 0;
-  assign_begin(picks, printer, printer > 0);
+  assign_begin(picks, printer);
   NfcScan old; // read while another screen was up: not meant for this one
   while (nfc_take(old)) {}
   bambuddy_send(Command::LoadSpools);

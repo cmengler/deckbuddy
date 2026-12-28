@@ -17,22 +17,20 @@ struct AssignPicks {
   bool spool = false;
   int slot = -1;         // slot_code(), or -1
   bool keepSlot = false; // it was chosen before the spool, so another spool doesn't clear it
-  bool named = false;    // opened from a printer's own screen: "slot A3", not "slot 3"
   int page = 0;
   AssignDone done = AssignDone::None;
   int sentSlot = -1;     // what the last command was about
-  int sentNumber = 0;    // and its place in the list then, from 1
   Spool sentSpool;       // and the spool, for an assign
   char error[48] = "";
 };
-void assign_begin(AssignPicks &p, int printer, bool named);
+void assign_begin(AssignPicks &p, int printer);
 void assign_retry(AssignPicks &p); // the last outcome is no longer news
 void assign_choose_printer(AssignPicks &p, int id);
 void assign_choose_spool(AssignPicks &p);
 void assign_choose_slot(AssignPicks &p, int code);
 // A command about the chosen slot is on its way; `sp` is the spool, for an assign.
-void assign_sent(AssignPicks &p, int index, const Spool &sp = Spool());
-// Bambuddy's answer, and in `notice` the words for the band: "Spool assigned to slot 3". The slot
+void assign_sent(AssignPicks &p, const Spool &sp = Spool());
+// Bambuddy's answer, and in `notice` the words for the band: "Spool assigned to slot A3". The slot
 // stays chosen, so the spool can be taken out again. The next spool gets a slot of its own.
 void assign_result(AssignPicks &p, Command cmd, bool ok, const char *toast, char *notice, size_t size);
 
@@ -57,7 +55,6 @@ struct AssignIn {
   int selected = -1; // 0-based slot index, or -1
   int page = 0;
   int assigned = -1;    // 0-based: the slot a spool was just put in, or -1
-  bool named = false;   // slots by name, not by number
   bool inFlight = false;
   bool settling = false; // done, and not read back yet
   bool removing = false;
@@ -67,8 +64,7 @@ struct AssignIn {
 
 struct AssignTile {
   bool shown = false;
-  int number = 0; // 1-based
-  char label[32] = ""; // "SLOT 3", "SLOT A3" or "SLOT 3 · ASSIGNED"
+  char label[32] = ""; // "SLOT A3" or "SLOT A3 · ASSIGNED"
   char spool[12] = ""; // "#12"
   char left[16] = "";  // "640 g"
   bool low = false;    // not much left

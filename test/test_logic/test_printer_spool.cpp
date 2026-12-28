@@ -317,6 +317,7 @@ static void fill_six_slots(AssignIn &in)
     snprintf(in.slots[i].type, sizeof(in.slots[i].type), "%s", types[i]);
     snprintf(in.slots[i].color, sizeof(in.slots[i].color), "%s", colors[i]);
     in.slots[i].empty = !types[i][0];
+    snprintf(in.slots[i].name, sizeof(in.slots[i].name), "A%d", i + 1);
   }
 }
 
@@ -397,14 +398,14 @@ static void test_assign_both_slot_picked()
   AssignOut o;
   resolveAssign(in, o);
   TEST_ASSERT_EQUAL_STRING("Pick a slot, then assign", o.hint);
-  TEST_ASSERT_EQUAL_STRING("Assign to slot 3", o.button);
+  TEST_ASSERT_EQUAL_STRING("Assign to slot A3", o.button);
   TEST_ASSERT_EQUAL(AssignBtnStyle::Enabled, o.btn);
   TEST_ASSERT_TRUE(o.btnEnabled);
   TEST_ASSERT_TRUE(o.tiles[0].selected);
 
   in.spoolId = in.slots[2].spool = 7; // nothing to send
   resolveAssign(in, o);
-  TEST_ASSERT_EQUAL_STRING("Already in slot 3", o.button);
+  TEST_ASSERT_EQUAL_STRING("Already in slot A3", o.button);
   TEST_ASSERT_FALSE(o.btnEnabled);
   TEST_ASSERT_TRUE(o.removeOn);
 }
@@ -421,7 +422,7 @@ static void test_assign_slots_say_what_is_in_them()
   in.assigned = 0;
   AssignOut o;
   resolveAssign(in, o);
-  TEST_ASSERT_EQUAL_STRING("SLOT 1 \xC2\xB7 ASSIGNED", o.tiles[0].label);
+  TEST_ASSERT_EQUAL_STRING("SLOT A1 \xC2\xB7 ASSIGNED", o.tiles[0].label);
   TEST_ASSERT_TRUE(o.tiles[0].assigned && !o.tiles[1].assigned);
   TEST_ASSERT_EQUAL_STRING("#12", o.tiles[0].spool);
   TEST_ASSERT_EQUAL_STRING("PLA", o.tiles[0].type);
@@ -456,8 +457,8 @@ static void test_assign_pages_six_slots()
   resolveAssign(in, o);
   TEST_ASSERT_EQUAL_INT(2, o.page);
   TEST_ASSERT_EQUAL_INT(2, o.tileCount);
-  TEST_ASSERT_EQUAL_INT(5, o.tiles[0].number);
-  TEST_ASSERT_EQUAL_INT(6, o.tiles[1].number);
+  TEST_ASSERT_EQUAL_STRING("SLOT A5", o.tiles[0].label);
+  TEST_ASSERT_EQUAL_STRING("SLOT A6", o.tiles[1].label);
   TEST_ASSERT_TRUE(o.prevOn);
   TEST_ASSERT_FALSE(o.nextOn);
   TEST_ASSERT_TRUE(o.tiles[0].selected);
@@ -496,7 +497,7 @@ static void test_assign_error_and_inflight()
   resolveAssign(in, o);
   TEST_ASSERT_FALSE(o.btnEnabled);
   TEST_ASSERT_FALSE(o.tilesLive);
-  TEST_ASSERT_EQUAL_STRING("Assign to slot 1", o.button);
+  TEST_ASSERT_EQUAL_STRING("Assign to slot A1", o.button);
 }
 
 // The board without a reader never asks for a tag, and a printer that can't be read says so.
@@ -625,7 +626,7 @@ static void test_assign_a_slot_chosen_first_keeps_it()
   const Snapshot s = six_slots();
   AssignPicks p;
   AssignOut o;
-  assign_begin(p, 1, true);
+  assign_begin(p, 1);
   assign_choose_slot(p, slot_code(128, 0));
   p.page = 2;
   show(p, s, o);
@@ -656,7 +657,7 @@ static void test_assign_a_slot_chosen_first_keeps_it()
 static void test_assign_a_slot_chosen_last_starts_over()
 {
   AssignPicks p;
-  assign_begin(p, 0, false);
+  assign_begin(p, 0);
   assign_choose_printer(p, 1);
   assign_choose_spool(p);
   assign_choose_slot(p, slot_code(0, 1));
@@ -679,14 +680,14 @@ static void test_assign_one_after_another()
   sp.id = 40;
   sp.remainG = 900;
   snprintf(sp.name, sizeof(sp.name), "Bambu Lab White");
-  assign_begin(p, 1, false);
+  assign_begin(p, 1);
   assign_choose_spool(p);
   assign_choose_slot(p, slot_code(0, 1));
-  assign_sent(p, 1, sp);
+  assign_sent(p, sp);
   show(p, s, o, true);
   TEST_ASSERT_TRUE(o.spoolFilled && !o.btnEnabled && !o.tilesLive);
   assign_result(p, Command::AssignSpool, true, "Spool assigned", notice, sizeof(notice));
-  TEST_ASSERT_EQUAL_STRING("Spool assigned to slot 2", notice);
+  TEST_ASSERT_EQUAL_STRING("Spool assigned to slot A2", notice);
 
   show(p, s, o, true); // Bambuddy hasn't been read again
   TEST_ASSERT_EQUAL_STRING("#40", o.tiles[1].spool);
@@ -719,7 +720,7 @@ static void test_assign_one_after_another()
   assign_choose_slot(again, slot_code(0, 1)); // tapped: this very slot
   assign_choose_spool(again);
   show(again, s, o);
-  TEST_ASSERT_EQUAL_STRING("Assign to slot 2", o.button);
+  TEST_ASSERT_EQUAL_STRING("Assign to slot A2", o.button);
   TEST_ASSERT_TRUE(o.btnEnabled);
 }
 
@@ -728,7 +729,7 @@ static void test_assign_follows_the_slot_not_its_place()
   Snapshot s = six_slots();
   AssignPicks p;
   AssignOut o;
-  assign_begin(p, 1, true);
+  assign_begin(p, 1);
   assign_choose_slot(p, slot_code(0, 2));
   assign_choose_spool(p);
   for (int i = 0; i < 5; i++) s.slots[i] = s.slots[i + 1]; // the first one has gone
@@ -747,31 +748,39 @@ static void test_assign_follows_the_slot_not_its_place()
   for (const AssignTile &t : o.tiles) TEST_ASSERT_FALSE(t.selected);
 }
 
-static void test_assign_slot_names_or_numbers()
+// By their names, as on the AMS, whether it was opened from Home or from a printer.
+static void test_assign_slots_go_by_name()
 {
   const Snapshot s = six_slots();
-  const char *want[][5] = {
-      {"SLOT A3", "Assign to slot A3", "Spool assigned to slot A3", "SLOT A3 \xC2\xB7 ASSIGNED", "Spool removed from slot A3"},
-      {"SLOT 3", "Assign to slot 3", "Spool assigned to slot 3", "SLOT 3 \xC2\xB7 ASSIGNED", "Spool removed from slot 3"}};
-  for (int i = 0; i < 2; i++) {
+  const struct {
+    int code, page, tile;
+    const char *label, *button, *assigned, *removed;
+  } want[] = {
+      {slot_code(0, 2), 1, 0, "SLOT A3", "Assign to slot A3", "Spool assigned to slot A3", "Spool removed from slot A3"},
+      {slot_code(128, 0), 2, 0, "SLOT HT-A", "Assign to slot HT-A", "Spool assigned to slot HT-A", "Spool removed from slot HT-A"},
+      {slot_code(EXTERNAL_AMS, 0), 2, 1, "SLOT Ext", "Assign to slot Ext", "Spool assigned to slot Ext", "Spool removed from slot Ext"}};
+  for (int i = 0; i < 6; i++) {
+    const auto &w = want[i / 2];
     AssignPicks p;
     AssignOut o;
-    char notice[48];
-    assign_begin(p, 1, i == 0);
-    p.page = 1;
+    char notice[48], done[40];
+    assign_begin(p, i % 2);
+    if (!p.printer) assign_choose_printer(p, 1);
+    p.page = w.page;
     assign_choose_spool(p);
-    assign_choose_slot(p, slot_code(0, 2));
+    assign_choose_slot(p, w.code);
     show(p, s, o);
-    TEST_ASSERT_EQUAL_STRING(want[i][0], o.tiles[0].label);
-    TEST_ASSERT_EQUAL_STRING(want[i][1], o.button);
-    assign_sent(p, 2);
+    TEST_ASSERT_EQUAL_STRING(w.label, o.tiles[w.tile].label);
+    TEST_ASSERT_EQUAL_STRING(w.button, o.button);
+    assign_sent(p);
     assign_result(p, Command::AssignSpool, true, "Spool assigned", notice, sizeof(notice));
-    TEST_ASSERT_EQUAL_STRING(want[i][2], notice);
+    TEST_ASSERT_EQUAL_STRING(w.assigned, notice);
     show(p, s, o);
-    TEST_ASSERT_EQUAL_STRING(want[i][3], o.tiles[0].label);
-    assign_sent(p, 2);
+    snprintf(done, sizeof(done), "%s \xC2\xB7 ASSIGNED", w.label);
+    TEST_ASSERT_EQUAL_STRING(done, o.tiles[w.tile].label);
+    assign_sent(p);
     assign_result(p, Command::UnassignSpool, true, "Spool removed", notice, sizeof(notice));
-    TEST_ASSERT_EQUAL_STRING(want[i][4], notice);
+    TEST_ASSERT_EQUAL_STRING(w.removed, notice);
   }
 }
 
@@ -780,7 +789,7 @@ static void test_remove_is_offered_for_a_spool()
   const Snapshot s = six_slots();
   AssignPicks p;
   AssignOut o;
-  assign_begin(p, 1, true);
+  assign_begin(p, 1);
   assign_choose_slot(p, slot_code(0, 0));
   show(p, s, o);
   TEST_ASSERT_TRUE(o.showRemove && o.removeOn); // without a spool to put in its place
@@ -788,7 +797,7 @@ static void test_remove_is_offered_for_a_spool()
   show(p, s, o);
   TEST_ASSERT_FALSE(o.showRemove);
 
-  assign_begin(p, 0, false); // from Home
+  assign_begin(p, 0); // from Home
   assign_choose_printer(p, 1);
   assign_choose_spool(p);
   show(p, s, o);
@@ -810,11 +819,11 @@ static void test_remove_under_way_and_done()
   Snapshot s = six_slots();
   AssignPicks p;
   AssignOut o;
-  assign_begin(p, 0, false);
+  assign_begin(p, 0);
   assign_choose_printer(p, 1);
   assign_choose_spool(p);
   assign_choose_slot(p, slot_code(0, 0));
-  assign_sent(p, 0);
+  assign_sent(p);
   show(p, s, o, false, true);
   TEST_ASSERT_EQUAL_STRING("Removing...", o.removeText);
   TEST_ASSERT_TRUE(o.showRemove);
@@ -822,7 +831,7 @@ static void test_remove_under_way_and_done()
 
   char notice[48];
   assign_result(p, Command::UnassignSpool, true, "Spool removed", notice, sizeof(notice));
-  TEST_ASSERT_EQUAL_STRING("Spool removed from slot 1", notice);
+  TEST_ASSERT_EQUAL_STRING("Spool removed from slot A1", notice);
   show(p, s, o, false, true); // Bambuddy said yes, and hasn't been read again
   TEST_ASSERT_FALSE(o.showRemove || o.btnEnabled);
   TEST_ASSERT_EQUAL_STRING("No spool assigned", o.tiles[0].color);
@@ -830,7 +839,7 @@ static void test_remove_under_way_and_done()
   show(p, s, o);
   TEST_ASSERT_FALSE(o.showRemove);
   TEST_ASSERT_TRUE(o.tiles[0].selected && !o.tiles[0].assigned);
-  TEST_ASSERT_EQUAL_STRING("Assign to slot 1", o.button);
+  TEST_ASSERT_EQUAL_STRING("Assign to slot A1", o.button);
   TEST_ASSERT_TRUE(o.btnEnabled);
   assign_choose_spool(p); // the next spool, for the slot just emptied
   show(p, s, o);
@@ -844,16 +853,16 @@ static void test_assign_and_remove_results_differ()
   AssignPicks p;
   AssignOut o;
   char notice[48];
-  assign_begin(p, 1, true);
+  assign_begin(p, 1);
   assign_choose_slot(p, slot_code(0, 0));
-  assign_sent(p, 0);
+  assign_sent(p);
   assign_result(p, Command::UnassignSpool, true, "Spool removed", notice, sizeof(notice));
   TEST_ASSERT_EQUAL(AssignDone::Removed, p.done);
   TEST_ASSERT_EQUAL_INT(slot_code(0, 0), p.slot);
 
   assign_choose_spool(p); // the slot waits for it
   TEST_ASSERT_EQUAL_INT(slot_code(0, 0), p.slot);
-  assign_sent(p, 0);
+  assign_sent(p);
   assign_result(p, Command::AssignSpool, true, "Assigned; tray setup pending", notice, sizeof(notice));
   TEST_ASSERT_EQUAL_STRING("Assigned; tray setup pending", notice);
   TEST_ASSERT_EQUAL(AssignDone::Assigned, p.done);
@@ -861,10 +870,10 @@ static void test_assign_and_remove_results_differ()
   TEST_ASSERT_FALSE(p.spool);
 
   // A failure says why, or which of the two failed, and leaves everything chosen.
-  assign_begin(p, 1, true);
+  assign_begin(p, 1);
   assign_choose_slot(p, slot_code(0, 0));
   assign_choose_spool(p);
-  assign_sent(p, 0);
+  assign_sent(p);
   assign_result(p, Command::UnassignSpool, false, "", notice, sizeof(notice));
   TEST_ASSERT_EQUAL_STRING("Remove failed", notice);
   assign_result(p, Command::AssignSpool, false, nullptr, notice, sizeof(notice));
@@ -901,7 +910,7 @@ void run_printer_spool_tests()
   RUN_TEST(test_assign_a_slot_chosen_last_starts_over);
   RUN_TEST(test_assign_one_after_another);
   RUN_TEST(test_assign_follows_the_slot_not_its_place);
-  RUN_TEST(test_assign_slot_names_or_numbers);
+  RUN_TEST(test_assign_slots_go_by_name);
   RUN_TEST(test_remove_is_offered_for_a_spool);
   RUN_TEST(test_remove_under_way_and_done);
   RUN_TEST(test_assign_and_remove_results_differ);

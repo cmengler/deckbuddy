@@ -248,14 +248,14 @@ int run_shots(const std::string &dir)
   if (!save(dir, "printer-spool-number-cleared")) return 1;
   tap(disp, {200, 80}); // the first row
   if (!save(dir, "printer-spool-both")) return 1;
-  tap(disp, label_target("SLOT 1")); // it has a spool, which can be taken out here too
+  tap(disp, label_target("SLOT A1")); // it has a spool, which can be taken out here too
   if (!save(dir, "printer-spool-slot-with-spool")) return 1;
   tap(disp, button(LV_SYMBOL_RIGHT));
-  tap(disp, label_target("SLOT 3"));
+  tap(disp, label_target("SLOT A3"));
   if (!save(dir, "printer-spool-slot")) return 1;
-  tap(disp, label_target("Assign to slot 3"));
+  tap(disp, label_target("Assign to slot A3"));
   spin(600);
-  if (!save(dir, "printer-spool-toast") || !expect(notice_says("Spool assigned to slot 3"), "the band says it")) return 1;
+  if (!save(dir, "printer-spool-toast") || !expect(notice_says("Spool assigned to slot A3"), "the band says it")) return 1;
   spin(NOTICE_WAIT_MS);
   if (!save(dir, "printer-spool-assigned") || !expect(find_button(lv_screen_active(), "Remove"), "it can be taken out at once")) return 1;
   tap(disp, button(LV_SYMBOL_RIGHT));
