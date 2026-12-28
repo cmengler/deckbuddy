@@ -27,7 +27,7 @@ static lv_obj_t *clipped(lv_obj_t *label) // all of it, however wide
 void make_progress_card(ProgressCard &c, lv_obj_t *card)
 {
   c.top = ends(card);
-  c.state = text(c.top, Text::Headline, C_PRINT_BLUE, "");
+  c.state = text(c.top, Text::Headline, C_ACCENT, "");
   lv_obj_t *percent = ui_plain(c.top);
   lv_obj_set_size(percent, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
   lv_obj_set_flex_flow(percent, LV_FLEX_FLOW_ROW);
@@ -48,14 +48,14 @@ void draw_progress_card(ProgressCard &c, const Snapshot &s, bool paused)
 {
   char line[40];
   say(c.state, paused ? "Paused" : "Printing");
-  lv_obj_set_style_text_color(c.state, lv_color_hex(paused ? C_PRINT_PAUSE_TEXT : C_PRINT_BLUE), 0);
+  lv_obj_set_style_text_color(c.state, lv_color_hex(paused ? C_PRINT_PAUSE_TEXT : C_ACCENT), 0);
   snprintf(line, sizeof(line), "%d", progress_percent(s));
   say(c.percent, line);
   // A missed answer greys the percent.
   lv_obj_set_style_text_color(c.percent, lv_color_hex(s.httpCode == 200 ? C_TEXT : C_GREY), 0);
   ui_show(c.job, s.job[0] != 0);
   if (s.job[0]) ui_set_text(c.job, s.job);
-  progress_look(c.bar, progress_percent(s), paused ? C_PRINT_AMBER : C_PRINT_BLUE);
+  progress_look(c.bar, progress_percent(s), paused ? C_PRINT_AMBER : C_ACCENT);
   format_left(line, sizeof(line), s);
   say(c.left, line);
   line[0] = 0;

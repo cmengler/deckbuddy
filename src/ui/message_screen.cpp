@@ -78,7 +78,7 @@ static void build_message()
   lv_obj_set_style_arc_width(spinner, px(4), LV_PART_MAIN);
   lv_obj_set_style_arc_width(spinner, px(4), LV_PART_INDICATOR);
   lv_obj_set_style_arc_color(spinner, lv_color_hex(C_PRINT_TRACK), LV_PART_MAIN);
-  lv_obj_set_style_arc_color(spinner, lv_color_hex(C_PRINT_BLUE), LV_PART_INDICATOR);
+  lv_obj_set_style_arc_color(spinner, lv_color_hex(C_ACCENT), LV_PART_INDICATOR);
   lv_obj_remove_flag(spinner, LV_OBJ_FLAG_CLICKABLE);
 #else
   spinner = ui_plain(msgMid);

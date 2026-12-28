@@ -26,6 +26,7 @@ static void style_button(UiButton &b)
   lv_obj_set_style_border_color(b.btn, lv_color_hex(border), 0);
   lv_obj_set_style_text_color(b.label, lv_color_hex(text), 0);
   if (b.fill) lv_obj_set_style_bg_color(b.fill, lv_color_hex(fill), 0);
+  b.heldInk = C_TEXT;
 }
 
 static void light(UiButton &b, bool on)
@@ -33,7 +34,7 @@ static void light(UiButton &b, bool on)
   if (on == b.isLit) return;
   b.isLit = on;
   if (on) b.ink = lv_obj_get_style_text_color(b.lit[0], 0);
-  const lv_color_t now = on ? lv_color_hex(C_TEXT) : b.ink;
+  const lv_color_t now = on ? lv_color_hex(b.heldInk) : b.ink;
   lv_obj_set_style_text_color(b.lit[0], now, 0);
   if (b.lit[1]) lv_obj_set_style_image_recolor(b.lit[1], now, 0);
 }

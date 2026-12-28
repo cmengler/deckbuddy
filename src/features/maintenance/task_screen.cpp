@@ -100,15 +100,15 @@ static void draw_hold(const char *words, const lv_image_dsc_t *glyph, const Hold
     lv_obj_set_style_bg_opa(b.btn, LV_OPA_COVER, 0);
     lv_obj_set_style_bg_color(b.btn, lv_color_hex(look.ground), 0);
   }
-  lv_obj_set_style_bg_color(b.fill, lv_color_hex(C_TEAL_FILL), 0);
+  lv_obj_set_style_bg_color(b.fill, lv_color_hex(C_ACCENT_FILL), 0);
   ui_place_icon(b, btnDone.icon, glyph, look.ink);
 }
 
 static void draw_done()
 {
-  const HoldLook wanted = {C_PRINT_TEAL, C_PRINT_TEAL, C_PICKED, true}, quiet = {C_PRINT_QUIET, C_PRINT_QUIET_TEXT, 0, false};
+  const HoldLook wanted = {C_ACCENT, C_ACCENT, C_PICKED, true}, quiet = {C_PRINT_QUIET, C_PRINT_QUIET_TEXT, 0, false};
   const HoldLook off = {C_PRINT_TRACK, C_PRINT_OFF, 0, false}, done = {C_GOOD_LINE, C_PRINT_OK, C_GOOD_BG, true};
-  // Teal only where something is due.
+  // The accent only where something is due.
   const HoldLook &look = task.level > 0 ? wanted : quiet;
   const bool pending = ui_pending(Command::PerformTask, task.id);
   if (pending) marked = ui_answered();
@@ -176,7 +176,7 @@ static void say_due(const char *words)
 
 static void draw_card()
 {
-  static const uint32_t due[] = {C_BRIGHT, C_PRINT_PAUSE_TEXT, C_PRINT_STOP_TEXT}, fill[] = {C_PRINT_TEAL, C_PRINT_AMBER, C_PRINT_STOP}; // by Task::level
+  static const uint32_t due[] = {C_BRIGHT, C_PRINT_PAUSE_TEXT, C_PRINT_STOP_TEXT}, fill[] = {C_ACCENT, C_PRINT_AMBER, C_PRINT_STOP}; // by Task::level
   ring_look(ring, task_look(task).big);
 
   char line[48];

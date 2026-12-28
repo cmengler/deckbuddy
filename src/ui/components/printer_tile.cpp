@@ -48,5 +48,5 @@ void draw_printer_tile(PrinterTile &t, int i, int pages, const PrinterCard &p, b
   char line[8];
   snprintf(line, sizeof(line), "%d%%", percent);
   say(t.percent, line);
-  progress_look(t.bar, percent, paused ? C_PRINT_PAUSE_TEXT : C_PRINT_BLUE);
+  progress_look(t.bar, percent, paused ? C_PRINT_PAUSE_TEXT : C_ACCENT);
 }
