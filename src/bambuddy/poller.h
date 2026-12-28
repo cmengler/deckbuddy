@@ -50,5 +50,9 @@ static const uint32_t ROSTER_NAMES_MS = 60000;
 // or `r.attempted`; the caller owns those.
 bool poll_roster(Roster &r, FetchFn fetch, void *ctx, bool withStatus);
 
+// GET /manifest.json, the web app's own description, for the name in it. Bambuddy and Printbuddy
+// answer the same requests, and this is where they differ. On a failure leaves `r` as it was.
+bool poll_app_name(Roster &r, FetchFn fetch, void *ctx);
+
 // After a command came back with `code`: marks what must be read again soon.
 void poller_after_command(Poller &p, const Job &job, int code);

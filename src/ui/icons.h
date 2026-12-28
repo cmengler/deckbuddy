@@ -17,6 +17,7 @@ extern const lv_image_dsc_t icon_check, icon_check_sm, icon_right, icon_warn_sm,
 extern const lv_image_dsc_t icon_warn_md, icon_clock_md, icon_wrench_md, icon_hold_sm, icon_restart, icon_chevron;
 extern const lv_image_dsc_t icon_wrench, icon_spool, icon_keypad, icon_backspace;
 extern const lv_image_dsc_t logo_mark, logo_deck, logo_buddy; // the loading screen
+extern const lv_image_dsc_t logo_mark_sm; // Home
 
 #ifdef __cplusplus
 }

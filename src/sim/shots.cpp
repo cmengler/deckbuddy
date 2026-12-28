@@ -98,6 +98,7 @@ int run_shots(const std::string &dir)
   homeRoster.count = 8;
   homeRoster.connected = 8;
   homeRoster.printing = 2;
+  snprintf(homeRoster.app, sizeof(homeRoster.app), "Bambuddy");
   for (int i = 0; i < homeRoster.count; i++) {
     homeRoster.printers[i].id = i + 1;
     snprintf(homeRoster.printers[i].name, sizeof(homeRoster.printers[i].name), "Printer %d", i + 1);
@@ -120,6 +121,23 @@ int run_shots(const std::string &dir)
   tap(disp, button(LV_SYMBOL_LEFT));
   if (!save(dir, "home-again")) return 1;
 
+  // The header names the server: the other one, one with a name too long, and one not read yet.
+  auto home_named = [&](const char *app, bool known, const char *shot) {
+    Roster r = homeRoster;
+    snprintf(r.app, sizeof(r.app), "%s", app);
+    r.known = known;
+    r.seq = nextSeq();
+    ui_set_roster(r);
+    spin(50);
+    lv_refr_now(disp);
+    return save(dir, shot);
+  };
+  if (!home_named("Printbuddy", true, "home-printbuddy") || !home_named("A server with long name", true, "home-long-name") ||
+      !home_named("", false, "home-no-server-yet")) return 1;
+  homeRoster.seq = nextSeq();
+  ui_set_roster(homeRoster);
+  spin(50);
+
   // Reset Device: a tap or a short hold does nothing, a whole one asks for the settings. Also with
   // no printers, and when Bambuddy doesn't answer, whatever changes under the finger.
   auto hold_reset = [&](int ms) {
@@ -139,14 +157,14 @@ int run_shots(const std::string &dir)
   if (!expect(settingsAsked == 1, "holding Reset Device didn't ask for the settings")) return 1;
   Roster none = homeRoster;
   none.count = none.connected = none.printing = 0;
-  none.seq = 3;
+  none.seq = nextSeq();
   ui_set_roster(none);
   spin(50);
   hold_reset(1700);
   release();
   if (!expect(settingsAsked == 2, "Reset Device doesn't work without printers")) return 1;
   none.known = false;
-  none.seq = 4;
+  none.seq = nextSeq();
   ui_set_roster(none);
   queueStore.info.state = QueueState::Failed;
   queueStore.info.seq++;
@@ -162,7 +180,7 @@ int run_shots(const std::string &dir)
   if (!expect(settingsAsked == 3, "Reset Device doesn't work when Bambuddy stops answering")) return 1;
   cur = scenarios[0].make();
   cur.seq = 5;
-  homeRoster.seq = 6;
+  homeRoster.seq = nextSeq();
   ui_set_roster(homeRoster);
   read_mock_queue();
   spin(50);

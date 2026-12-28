@@ -198,6 +198,7 @@ bool poll_roster(Roster &r, FetchFn fetch, void *ctx, bool withStatus)
   next = Roster();
   next.seq = r.seq;
   next.attempted = r.attempted;
+  memcpy(next.app, r.app, sizeof(next.app));
   JsonDocument filter;
   if (withStatus) card_filter(filter);
   for (int i = 0; i < n; i++) {
@@ -228,6 +229,18 @@ bool poll_roster(Roster &r, FetchFn fetch, void *ctx, bool withStatus)
   next.known = true;
   tally(next);
   r = next;
+  return true;
+}
+
+bool poll_app_name(Roster &r, FetchFn fetch, void *ctx)
+{
+  JsonDocument filter;
+  ResponseDocument doc;
+  filter["name"] = true;
+  if (fetch("/manifest.json", doc, filter, ctx) != 200) return false;
+  const char *name = doc["name"] | "";
+  if (!name[0]) return false;
+  copy_ascii(r.app, sizeof(r.app), name);
   return true;
 }
 
