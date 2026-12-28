@@ -77,7 +77,7 @@ static int run_window()
   lv_sdl_mouse_create();
   ui_begin();
 
-  if (live) ui_loading("Asking Bambuddy...");
+  if (live) ui_loading("Connecting...");
   else load_scenario(0);
   if (!live) {
     make_queue();

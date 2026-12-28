@@ -93,7 +93,7 @@ void queue_note(char *out, size_t size, const QueueItem &q)
 void queue_counts(char *out, size_t size, const QueueInfo &i)
 {
   if (i.state != QueueState::Ready) {
-    snprintf(out, size, "%s", i.state == QueueState::None ? "Asking Bambuddy..." : "Not available");
+    snprintf(out, size, "%s", i.state == QueueState::None ? "Connecting..." : "Not available");
     return;
   }
   if (i.total == 0) {

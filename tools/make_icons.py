@@ -61,11 +61,9 @@ ICONS = {
     "icon_backspace": ("backspace.svg", 24),
 }
 
-# The logo, by width: its two words are wider than they are high. The small mark is Home's, the rest
-# the loading screen's.
+# The logo on the loading screen, by width: its two words are wider than they are high.
 LOGO = {
     "logo_mark": ("logo_mark.svg", 60),
-    "logo_mark_sm": ("logo_mark.svg", 36),
     "logo_deck": ("logo_deck.svg", 119),
     "logo_buddy": ("logo_buddy.svg", 159),
 }
