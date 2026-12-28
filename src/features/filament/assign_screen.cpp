@@ -1,10 +1,9 @@
 // 480x272 Assign screen: a printer and a spool, each scanned from its tag or picked from a list
 // (assign_pick_screen.cpp), then the slot. One tree, made when it is opened and taken away when it
 // closes; changes only rewrite labels and colours. Nothing is sent before a button is pressed.
-// Opened from Home with nothing chosen, or from the Filament screen for one of its slots.
+// Opened from Home with nothing chosen, or from a printer's status screen for that printer.
 #include "features/filament/assign_screen.h"
 #include "features/filament/assign_pick_screen.h"
-#include "features/filament/filament_screen.h"
 #include "ui/fonts.h"
 #include "ui/icons.h"
 #include "platform/nfc.h"
@@ -25,6 +24,7 @@
 #include "ui/command.h"
 #include "ui/metrics.h"
 #include "ui/notice.h"
+#include "ui/session.h"
 #include "ui/theme.h"
 #include "ui/widgets.h"
 #include "bambuddy/command_rules.h"
@@ -32,10 +32,12 @@
 #include <cstdio>
 #include <cstring>
 
+static const int LEFT_W = 56; // for the grams left, beside a slot's type
 static const int GAP = 6, CARDS = 84, SLOTS = 66, BTN_H = 48, REMOVE_W = 150;
 static const int CARDS_Y = TOP;
 static const int SLOTS_Y = CARDS_Y + CARDS + GAP;
 static const int BTN_Y = SLOTS_Y + SLOTS + GAP;
+static const uint32_t IDLE_MS = 60000; // then back to the printer it was opened from
 enum { PRINTER, SPOOL };
 
 static lv_obj_t *box, *lblTitle, *lblHint, *lblPage;
@@ -43,14 +45,16 @@ static lv_obj_t *emptyCard[2], *emptyNfc[2], *lblScan[2], *lblTap[2], *caret[2];
 static lv_obj_t *fillBox[2], *fillMark[2], *spoolHole, *lblKicker[2], *lblName[2], *lblSub[2];
 static lv_obj_t *slotArea, *lblPlace, *tile[ASSIGN_PAGE];
 static lv_obj_t *lblSlot[ASSIGN_PAGE], *swatch[ASSIGN_PAGE], *lblType[ASSIGN_PAGE], *lblColor[ASSIGN_PAGE];
+static lv_obj_t *lblNumber[ASSIGN_PAGE], *lblLeft[ASSIGN_PAGE];
 static lv_obj_t *assignBtn, *assignLbl;
-static UiButton btnBack, btnPrev, btnNext;
+static UiButton btnOpen, btnBack, btnPrev, btnNext;
 static IconButton btnRemove;
 static bool drawnReader = false;
 static Snapshot lastSnap;
 
 static AssignPicks picks;
-static bool fromFilament = false; // and Back goes there
+static int fromPrinter = 0; // opened from its status screen, and Back goes there; 0: from Home
+static int claim = 0;       // Back was pressed: the printer to show
 static Spool spool;       // what is known of it: from the inventory, or from its tag
 static bool spoolRead = false; // looked up in the inventory
 
@@ -122,11 +126,19 @@ static bool look_up_spool()
 
 // ---------------------------------------------------------------- what a tap does
 
+// The app takes it from there (assign_claim): another printer can have been picked meanwhile, and
+// the status screen waits until this one has been read again.
+static void back_to_printer()
+{
+  if (picks.printer != fromPrinter) panel_select_printer(fromPrinter);
+  claim = fromPrinter;
+}
+
 static void back_fire(UiButton &)
 {
   ui_cancel_pending();
-  if (fromFilament) {
-    filament_reopen(picks.printer);
+  if (fromPrinter) {
+    back_to_printer();
     return;
   }
   nav_open(ScreenId::Home);
@@ -150,7 +162,7 @@ static void tile_tap(int i)
 {
   const int at = picks.page * ASSIGN_PAGE + i;
   const Snapshot &s = lastSnap;
-  if (!picks.spool || picks.done == AssignDone::Assigned || ui_busy()) return;
+  if (ui_busy()) return;
   if (s.printerId != picks.printer || at >= s.slotCount) return;
   assign_choose_slot(picks, slot_code(s.slots[at].ams, s.slots[at].tray));
   ui_redraw_soon();
@@ -164,12 +176,14 @@ static int chosen_slot()
 
 static void assign_tap(int)
 {
-  if (!picks.printer || !picks.spool || picks.slot < 0 || picks.done == AssignDone::Assigned || picks.error[0] || ui_busy()) return;
+  if (!picks.printer || !picks.spool || picks.slot < 0 || picks.error[0] || ui_busy()) return;
   const int at = chosen_slot();
   if (at < 0) {
-    snprintf(picks.error, sizeof(picks.error), "Slots are not ready yet");
+    ui_notice("Slots are not ready yet", true);
   } else {
-    assign_sent(picks, at);
+    const Assignment *a = assignment_of(lastSnap, lastSnap.slots[at]);
+    if (a && a->spoolId == spool.id) return; // the button says so
+    assign_sent(picks, at, spool);
     ui_send(Command::AssignSpool, spool.id, picks.slot);
   }
   ui_redraw_soon();
@@ -252,6 +266,10 @@ static void build()
     lv_obj_set_pos(lblType[i], print_px(29), print_px(20));
     lblColor[i] = text(t, Text::Caption, C_PRINT_DIM, "");
     lv_obj_set_pos(lblColor[i], print_px(6), print_px(42));
+    lblNumber[i] = text(t, Text::CellTitle, C_TEXT, "");
+    lv_obj_align(lblNumber[i], LV_ALIGN_TOP_RIGHT, print_px(-6), print_px(3));
+    lblLeft[i] = text(t, Text::LabelSmall, C_PRINT_QUIET_TEXT, "");
+    lv_obj_align(lblLeft[i], LV_ALIGN_TOP_RIGHT, print_px(-6), print_px(21));
   }
 
   assignBtn = part(box, PAD, BTN_Y, INNER_W, BTN_H);
@@ -281,10 +299,10 @@ static void draw_card(int i, bool filled)
 
 static void place_tile(int i, int pages) // between the arrows when there are any
 {
-  const int left = pages > 1 ? 36 + GAP : 0, w = (INNER_W - 2 * left - 3 * GAP) / ASSIGN_PAGE;
+  const int left = pages > 1 ? 36 + GAP : 0, w = (INNER_W - 2 * left - (ASSIGN_PAGE - 1) * GAP) / ASSIGN_PAGE;
   lv_obj_set_x(tile[i], print_px(PAD + left + i * (w + GAP)));
   lv_obj_set_width(tile[i], print_px(w));
-  lv_obj_set_width(lblType[i], print_px(w - 4 - 29 - 2));
+  lv_obj_set_width(lblType[i], print_px(w - 4 - 29 - LEFT_W));
   lv_obj_set_width(lblColor[i], print_px(w - 4 - 12));
 }
 
@@ -293,8 +311,11 @@ static void draw_tile(int i, const AssignTile &t, bool live)
   say(lblSlot[i], t.label);
   say(lblType[i], t.type);
   say(lblColor[i], t.color);
+  say(lblNumber[i], t.spool);
+  say(lblLeft[i], t.left);
+  lv_obj_set_style_text_color(lblSlot[i], lv_color_hex(t.assigned ? C_PRINT_OK : C_PRINT_DIM), 0);
+  lv_obj_set_style_text_color(lblLeft[i], lv_color_hex(t.low ? C_PRINT_PAUSE_TEXT : C_PRINT_QUIET_TEXT), 0);
   lv_obj_set_style_text_color(lblType[i], lv_color_hex(t.empty ? C_PRINT_DIM : C_TEXT), 0);
-  lv_obj_set_style_text_color(lblColor[i], lv_color_hex(t.assigned ? C_PRINT_OK : C_PRINT_DIM), 0);
   paint(swatch[i], t.empty ? C_PRINT_CARD : t.rgb, C_CARET_OFF, 9);
   const uint32_t bg = t.assigned ? C_GOOD_BG : t.selected ? C_PICKED : C_PRINT_CARD;
   const uint32_t line = t.assigned ? C_PRINT_OK : t.selected ? C_PRINT_TEAL : C_PRINT_LINE;
@@ -302,6 +323,23 @@ static void draw_tile(int i, const AssignTile &t, bool live)
   lv_obj_set_style_border_color(tile[i], lv_color_hex(line), 0);
   if (live) lv_obj_add_flag(tile[i], LV_OBJ_FLAG_CLICKABLE);
   else lv_obj_remove_flag(tile[i], LV_OBJ_FLAG_CLICKABLE);
+}
+
+// The printer has nothing to say about a slot whose spool was only set in Bambuddy: the
+// inventory knows what that spool is.
+static void fill_in_types(AssignIn &in)
+{
+  for (int i = 0; i < in.slotCount && i < MAX_SLOTS; i++) {
+    AssignSlotIn &d = in.slots[i];
+    Spool sp;
+    if (!d.spool || !d.empty) continue;
+    if (d.spool == picks.sentSpool.id) sp = picks.sentSpool;
+    else if (!bambuddy_spool(d.spool, sp)) continue;
+    if (!sp.material[0]) continue;
+    snprintf(d.type, sizeof(d.type), "%s", sp.material);
+    d.rgb = sp.rgb;
+    d.empty = false;
+  }
 }
 
 static void draw(const Snapshot &s, const Roster &r)
@@ -319,13 +357,14 @@ static void draw(const Snapshot &s, const Roster &r)
 
   static AssignIn in; // some hundreds of bytes each: not on the stack
   static AssignOut v;
-  assign_input(picks, s, picks.spool && ui_pending(Command::AssignSpool, spool.id), ui_pending(Command::UnassignSpool, 0), in);
+  assign_input(picks, s, ui_pending(Command::AssignSpool, picks.sentSpool.id), ui_pending(Command::UnassignSpool, 0), in);
+  fill_in_types(in);
+  in.spoolId = picks.spool ? spool.id : 0;
   in.reader = drawnReader;
   resolveAssign(in, v);
   picks.page = v.page;
 
   const uint32_t tone = v.hintTone == AssignHintTone::Teal   ? C_PRINT_TEAL
-                        : v.hintTone == AssignHintTone::Ok   ? C_PRINT_OK
                         : v.hintTone == AssignHintTone::Fail ? C_PRINT_FAIL
                                                              : C_PRINT_DIM;
   say(lblHint, v.hint);
@@ -375,15 +414,18 @@ static void draw(const Snapshot &s, const Roster &r)
   lv_obj_set_x(assignBtn, print_px(PAD + left));
   lv_obj_set_width(assignBtn, print_px(INNER_W - left));
   say(assignLbl, in.inFlight ? "Assigning..." : v.button);
-  const bool go = v.btn == AssignBtnStyle::Enabled, done = v.btn == AssignBtnStyle::Assigned;
-  paint(assignBtn, go ? C_PRINT_PAUSE : done ? C_PRINT_CARD : C_PRINT_BG, go ? C_PRINT_PAUSE : done ? C_GOOD_LINE : C_PRINT_TRACK, ROW_R);
-  lv_obj_set_style_text_color(assignLbl, lv_color_hex(go ? C_WHITE : done ? C_GOOD_TEXT : C_PRINT_OFF), 0);
+  const bool go = v.btn == AssignBtnStyle::Enabled;
+  paint(assignBtn, go ? C_PRINT_PAUSE : C_PRINT_BG, go ? C_PRINT_PAUSE : C_PRINT_TRACK, ROW_R);
+  lv_obj_set_style_text_color(assignLbl, lv_color_hex(go ? C_WHITE : C_PRINT_OFF), 0);
 }
 
 // ---------------------------------------------------------------- open, close, results
 
-static void begin()
+static void begin(int printer)
 {
+  fromPrinter = printer;
+  claim = 0;
+  assign_begin(picks, printer, printer > 0);
   NfcScan old; // read while another screen was up: not meant for this one
   while (nfc_take(old)) {}
   bambuddy_send(Command::LoadSpools);
@@ -392,18 +434,28 @@ static void begin()
 
 static void open()
 {
-  fromFilament = false;
-  assign_begin(picks, 0, -1, -1);
-  begin();
+  begin(0);
   panel_show_printers();
 }
 
-void assign_open_slot(int printer, int slot, int index)
+static void open_fire(UiButton &)
 {
-  fromFilament = true;
-  assign_begin(picks, printer, slot, index);
+  let_go();
   nav_show(ScreenId::Assign);
-  begin(); // that printer is the one being read already
+  begin(ui_session.rendered.printerId); // the one being read already
+}
+
+void assign_create(lv_obj_t *header) { make_header_icon(btnOpen, header, &icon_spool, open_fire); }
+
+// The spool is offered only for a printer that has somewhere to put one.
+void assign_draw_badge(const Snapshot &s) { ui_show(btnOpen.btn, s.slotCount > 0); }
+
+bool assign_claim(int &printerId)
+{
+  if (!nav_showing(ScreenId::Assign) || claim <= 0) return false;
+  printerId = claim;
+  claim = 0;
+  return true;
 }
 
 static void close(bool)
@@ -418,6 +470,8 @@ static bool tick(const Snapshot &s, const Roster &r)
 {
   lastSnap = s;
   if (!picks.printer && r.known && r.count == 1) assign_take_printer(r.printers[0].id); // nothing to choose
+  // Left alone with nothing under way, the printer's status is more use.
+  if (fromPrinter && !claim && !picks.spool && !pick_showing() && !ui_busy() && ui_idle_ms() > IDLE_MS) back_to_printer();
   NfcScan scan;
   while (!ui_busy() && nfc_take(scan)) { // one that comes while a spool is being assigned waits
     ui_touched();
@@ -429,8 +483,9 @@ static bool tick(const Snapshot &s, const Roster &r)
 void assign_on_result(Command cmd, bool ok, const char *toast)
 {
   if (!nav_showing(ScreenId::Assign)) return;
-  assign_result(picks, cmd, ok, toast);
-  if (ok && toast && strstr(toast, "pending")) ui_notice(toast, false); // done, but the printer lags behind
+  char notice[48];
+  assign_result(picks, cmd, ok, toast, notice, sizeof(notice));
+  ui_notice(notice, !ok);
   ui_redraw_soon();
 }
 

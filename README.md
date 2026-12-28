@@ -15,8 +15,8 @@ The firmware currently builds for the Guition JC4827W543 (ESP32-S3, 4.3″ 480×
 also has a PN532 NFC reader, used on the Assign screen.
 
 The screens start on Home: Bambuddy link, fleet counts, Printers, Assign, Queue and Reset Device. The
-spool on a printer's screen opens Filament: its slots and the spool assigned to each. Tap one to
-assign, change or remove its spool on the Assign screen. Board pins and drivers are in
+spool on a printer's screen opens Assign for that printer: its slots and the spool in each. Tap one to
+assign, change or remove its spool, as many as you like in a row. Board pins and drivers are in
 [boards/README.md](boards/README.md).
 
 The wrench on a printer's screen opens Maintenance: its tasks, most urgent first. Tap one to

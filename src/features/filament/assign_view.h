@@ -3,10 +3,10 @@
 #pragma once
 #include "bambuddy/model.h"
 
-static const int ASSIGN_PAGE = 4; // slot tiles on one page
+static const int ASSIGN_PAGE = 2; // slot tiles on one page
 
-enum class AssignHintTone : uint8_t { Dim, Teal, Ok, Fail };
-enum class AssignBtnStyle : uint8_t { Disabled, Enabled, Assigned };
+enum class AssignHintTone : uint8_t { Dim, Teal, Fail };
+enum class AssignBtnStyle : uint8_t { Disabled, Enabled };
 
 enum class AssignDone : uint8_t { None, Assigned, Removed };
 
@@ -17,46 +17,49 @@ struct AssignPicks {
   bool spool = false;
   int slot = -1;         // slot_code(), or -1
   bool keepSlot = false; // it was chosen before the spool, so another spool doesn't clear it
-  bool named = false;    // opened from the Filament screen: "slot A3", as there, not "slot 3"
+  bool named = false;    // opened from a printer's own screen: "slot A3", not "slot 3"
   int page = 0;
   AssignDone done = AssignDone::None;
   int sentSlot = -1;     // what the last command was about
   int sentNumber = 0;    // and its place in the list then, from 1
+  Spool sentSpool;       // and the spool, for an assign
   char error[48] = "";
 };
-// `slot` and `index` (its place in the list): already chosen on the Filament screen, or -1.
-void assign_begin(AssignPicks &p, int printer, int slot, int index);
+void assign_begin(AssignPicks &p, int printer, bool named);
 void assign_retry(AssignPicks &p); // the last outcome is no longer news
 void assign_choose_printer(AssignPicks &p, int id);
 void assign_choose_spool(AssignPicks &p);
 void assign_choose_slot(AssignPicks &p, int code);
-void assign_sent(AssignPicks &p, int index); // a command about the chosen slot is on its way
-void assign_result(AssignPicks &p, Command cmd, bool ok, const char *toast);
+// A command about the chosen slot is on its way; `sp` is the spool, for an assign.
+void assign_sent(AssignPicks &p, int index, const Spool &sp = Spool());
+// Bambuddy's answer, and in `notice` the words for the band: "Spool assigned to slot 3". The slot
+// stays chosen, so the spool can be taken out again. The next spool gets a slot of its own.
+void assign_result(AssignPicks &p, Command cmd, bool ok, const char *toast, char *notice, size_t size);
 
 struct AssignSlotIn {
   char name[12] = "";
-  char type[12] = "";
+  char type[SPOOL_MATERIAL] = "";
   char color[36] = "";
   uint32_t rgb = 0;
   bool empty = false;
-  bool spool = false; // Bambuddy has an inventory spool in it
+  int spool = 0; // the inventory spool Bambuddy has in it, or 0
+  int remainG = -1;
 };
 
 struct AssignIn {
   bool reader = false; // there is an NFC reader to scan tags on
   bool printer = false;
   bool spool = false;
+  int spoolId = 0; // that spool, when it is known
   bool slotsReady = false;
   bool unread = false; // the printer was asked, and Bambuddy gave no answer
   int slotCount = 0;
   int selected = -1; // 0-based slot index, or -1
   int page = 0;
-  bool justAssigned = false;
-  bool justRemoved = false;
-  int assignedSlot = 0; // 1-based, when justAssigned or justRemoved
-  char assignedName[12] = ""; // the same, when `named`
+  int assigned = -1;    // 0-based: the slot a spool was just put in, or -1
   bool named = false;   // slots by name, not by number
   bool inFlight = false;
+  bool settling = false; // done, and not read back yet
   bool removing = false;
   char error[48] = "";
   AssignSlotIn slots[MAX_SLOTS];
@@ -65,8 +68,11 @@ struct AssignIn {
 struct AssignTile {
   bool shown = false;
   int number = 0; // 1-based
-  char label[20] = ""; // "SLOT 3" or "SLOT A3"
-  char type[12] = "";
+  char label[32] = ""; // "SLOT 3", "SLOT A3" or "SLOT 3 · ASSIGNED"
+  char spool[12] = ""; // "#12"
+  char left[16] = "";  // "640 g"
+  bool low = false;    // not much left
+  char type[SPOOL_MATERIAL] = "";
   char color[36] = "";
   uint32_t rgb = 0;
   bool empty = false;
@@ -99,7 +105,7 @@ struct AssignOut {
 
 // The spool list. "#12 · PLA Flexible"
 void assign_spool_line(char *out, size_t size, const Spool &sp);
-static const int SPOOL_LOW_G = 100; // less than this stands out
+static const int SPOOL_LOW_G = 100; // less than this stands out, here and on the slots
 // The material the list opens on: the one chosen last when there still are such spools, else the
 // most common. Empty: all of them, when that is what was chosen.
 const char *assign_material(const SpoolMaterial *list, int n, bool chosen, const char *last);

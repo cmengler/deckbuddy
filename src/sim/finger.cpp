@@ -10,6 +10,7 @@
 #include "sim/state.h"
 #include "sim/fake_bambuddy.h"
 #include "sim/demo.h"
+#include "ui/session.h"
 
 int fingerX = 0, fingerY = 0; // where the pretend finger is
 
@@ -180,4 +181,9 @@ bool shows(const char *text)
 {
   lv_obj_update_layout(lv_screen_active());
   return find_label_text(lv_screen_active(), text) != nullptr;
+}
+
+bool notice_says(const char *text)
+{
+  return lv_obj_is_visible(ui_session.noticeBox) && strstr(lv_label_get_text(ui_session.lblNotice), text) != nullptr;
 }

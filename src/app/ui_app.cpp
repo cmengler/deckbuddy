@@ -1,7 +1,6 @@
 // Which screen is up and when it is drawn again, the LED, and dimming.
 #include "app/ui_app.h"
 #include "features/filament/assign_screen.h"
-#include "features/filament/filament_screen.h"
 #include "features/home/home_screen.h"
 #include "features/maintenance/maintenance_screen.h"
 #include "features/printers/printers_screen.h"
@@ -40,10 +39,10 @@ static int waitPrinter = 0; // the list has closed and this printer's first stat
 
 // ---------------------------------------------------------------- starting
 
-// Maintenance and Filament belong to the printer on screen, and go when its status can't be shown.
+// Maintenance belongs to the printer on screen, and goes when its status can't be shown.
 static void leave_printer_screens()
 {
-  if (nav_showing(ScreenId::Maintenance) || nav_showing(ScreenId::Filament)) nav_open(ScreenId::Status);
+  if (nav_showing(ScreenId::Maintenance)) nav_open(ScreenId::Status);
   nav_clear(false);
 }
 
@@ -64,13 +63,12 @@ void ui_begin()
 
   nav_begin(ui_redraw_soon);
   nav_add(ScreenId::Maintenance, maintenance_screen);
-  nav_add(ScreenId::Filament, filament_screen);
   nav_add(ScreenId::Printers, printers_screen);
   nav_add(ScreenId::Home, home_screen);
   nav_add(ScreenId::Queue, queue_screen);
   nav_add(ScreenId::Assign, assign_screen);
   status_create(printers_create, [](lv_obj_t *header) {
-    filament_create(header);
+    assign_create(header);
     tasks_create(header);
   });
 
@@ -114,7 +112,7 @@ static void draw(const Snapshot &s)
     return;
   }
   tasks_draw_badge(s);
-  filament_draw_badge(s);
+  assign_draw_badge(s);
   status_draw(panelView, s, model_of(s));
 }
 
@@ -253,10 +251,10 @@ void ui_update(const Snapshot &incoming)
 #endif
   }
   if (latestRoster.attempted) printers_set_back(true);
-  // The list closes on the tap. The printer page waits until that printer has been read, so the
+  // The list closes on the tap, and so does Assign on Back to a printer. The printer page waits until that printer has been read, so the
   // previous one's job does not flash, and a printer that has not answered is not "Offline" yet.
   int opened = 0;
-  if (!holding && printers_claim(opened)) {
+  if (!holding && (printers_claim(opened) || assign_claim(opened))) {
     const char *name = "Printer";
     for (int i = 0; i < latestRoster.count; i++)
       if (latestRoster.printers[i].id == opened && latestRoster.printers[i].name[0])
@@ -280,21 +278,20 @@ void ui_update(const Snapshot &incoming)
   bool bootMessage = ui_message_showing() && !latestRoster.attempted;
   bool holdMessage = ui_message_showing() && (bootMessage || waitPrinter);
   const bool fresh = ui_session.shownSeq == UINT32_MAX || latestRoster.seq != shownRoster;
-  const bool unread = filament_waiting(s); // the Filament screen says so by itself
   // Home and the list redraw in place, so they do it under a finger too.
   const bool inPlace = nav_showing(ScreenId::Home) || nav_showing(ScreenId::Printers);
   bool due;
   if (inPlace) due = fresh;
   else if (nav_showing(ScreenId::Queue)) due = fresh && !holding;
   else if (nav_showing(ScreenId::Assign)) due = !holding && (fresh || (s.seq != 0 && s.seq != ui_session.shownSeq));
-  else due = !waitPrinter && s.seq != ui_session.shownSeq && (s.seq != 0 || unread) && !holding;
+  else due = !waitPrinter && s.seq != ui_session.shownSeq && s.seq != 0 && !holding;
   if (due && !holdMessage) {
     // A status redraw can change what a button does, so a finger still down must not land on it.
     // Cancelling the press on the list is what made a tap there do nothing.
     if (pressed && !inPlace) lv_indev_wait_release(lv_indev_get_next(nullptr));
     ui_session.rendered = s;
     panelView = status_view(s);
-    if (shows_fleet() || unread) {
+    if (shows_fleet()) {
       ui_message_drop();
       nav_clear(true);
       status_hide();

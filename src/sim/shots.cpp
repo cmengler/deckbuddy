@@ -250,18 +250,21 @@ int run_shots(const std::string &dir)
   if (!save(dir, "assign-both")) return 1;
   tap(disp, label_target("SLOT 1")); // it has a spool, which can be taken out here too
   if (!save(dir, "assign-slot-with-spool")) return 1;
+  tap(disp, button(LV_SYMBOL_RIGHT));
   tap(disp, label_target("SLOT 3"));
   if (!save(dir, "assign-slot")) return 1;
   tap(disp, label_target("Assign to slot 3"));
-  spin(1200);
-  if (!save(dir, "assign-assigned")) return 1;
+  spin(600);
+  if (!save(dir, "assign-toast") || !expect(notice_says("Spool assigned to slot 3"), "the band says it")) return 1;
+  spin(NOTICE_WAIT_MS);
+  if (!save(dir, "assign-assigned") || !expect(find_button(lv_screen_active(), "Remove"), "it can be taken out at once")) return 1;
   tap(disp, button(LV_SYMBOL_RIGHT));
-  if (!save(dir, "assign-page-2")) return 1;
+  if (!save(dir, "assign-page-3")) return 1;
   // A tag read while a list is up fills its card and closes the list.
   tap(disp, label_target("Spool"));
   scan_spool();
   spin(200);
-  if (!save(dir, "assign-scanned")) return 1;
+  if (!save(dir, "assign-scanned") || !expect(shows("Pick a slot"), "the next spool gets a slot of its own")) return 1;
   tap(disp, button(LV_SYMBOL_LEFT));
   // The board without a reader, a spool chosen first, and a list that didn't come.
   simNfc = false;
@@ -721,9 +724,8 @@ int run_shots(const std::string &dir)
   cur.seq = nextSeq();
   spin(50);
   tap(disp, SPOOL);
-  if (!save(dir, "filament-one-page")) return 1;
   moreMaterials = true;
-  tap(disp, label_target("A2"));
+  tap(disp, label_target("SLOT A2"));
   if (!save(dir, "assign-one-page")) return 1;
   tap(disp, label_target("Spool"));
   spin(1000);

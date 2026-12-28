@@ -57,13 +57,11 @@ void resolve_number_pad(int number, int total, const Spool &first, NumberPadOut 
   snprintf(out.sub, sizeof(out.sub), "%s%s%s", first.material, first.material[0] && left[0] ? " \xC2\xB7 " : "", left);
 }
 
-void assign_begin(AssignPicks &p, int printer, int slot, int index)
+void assign_begin(AssignPicks &p, int printer, bool named)
 {
   p = AssignPicks();
   p.printer = printer;
-  p.slot = slot;
-  p.named = p.keepSlot = slot >= 0;
-  p.page = index > 0 ? index / ASSIGN_PAGE : 0;
+  p.named = named;
 }
 
 void assign_retry(AssignPicks &p)
@@ -77,7 +75,7 @@ void assign_choose_printer(AssignPicks &p, int id)
   if (id != p.printer) {
     p.page = 0;
     p.slot = -1;
-    p.keepSlot = p.named;
+    p.keepSlot = false;
   } else if (!p.keepSlot) {
     p.slot = -1;
   }
@@ -95,31 +93,16 @@ void assign_choose_spool(AssignPicks &p)
 void assign_choose_slot(AssignPicks &p, int code)
 {
   p.slot = code;
+  if (!p.spool) p.keepSlot = true;
   assign_retry(p);
 }
 
-void assign_sent(AssignPicks &p, int index)
+void assign_sent(AssignPicks &p, int index, const Spool &sp)
 {
   assign_retry(p);
   p.sentSlot = p.slot;
   p.sentNumber = index + 1;
-}
-
-void assign_result(AssignPicks &p, Command cmd, bool ok, const char *toast)
-{
-  const bool removed = cmd == Command::UnassignSpool;
-  assign_retry(p);
-  if (!ok) {
-    copy(p.error, sizeof(p.error), toast && toast[0] ? toast : removed ? "Remove failed" : "Assign failed");
-  } else if (removed) {
-    p.done = AssignDone::Removed;
-    p.keepSlot = true; // it is empty now, and waits for the next spool
-  } else {
-    p.done = AssignDone::Assigned;
-    p.spool = false;
-    p.slot = -1;
-    p.keepSlot = p.named;
-  }
+  p.sentSpool = sp;
 }
 
 static void name_slot(char *out, size_t size, int code)
@@ -130,6 +113,27 @@ static void name_slot(char *out, size_t size, int code)
   format_slot(out, size, slot);
 }
 
+void assign_result(AssignPicks &p, Command cmd, bool ok, const char *toast, char *notice, size_t size)
+{
+  const bool removed = cmd == Command::UnassignSpool;
+  assign_retry(p);
+  if (!ok) { // everything stays chosen, to try again
+    copy(notice, size, toast && toast[0] ? toast : removed ? "Remove failed" : "Assign failed");
+    return;
+  }
+  p.done = removed ? AssignDone::Removed : AssignDone::Assigned;
+  p.keepSlot = removed; // it is empty now, and waits for the next spool
+  if (!removed) p.spool = false;
+  if (toast && strstr(toast, "pending")) { // done, but the printer lags behind
+    copy(notice, size, toast);
+    return;
+  }
+  char slot[12];
+  if (p.named) name_slot(slot, sizeof(slot), p.sentSlot);
+  else snprintf(slot, sizeof(slot), "%d", p.sentNumber);
+  snprintf(notice, size, removed ? "Spool removed from slot %s" : "Spool assigned to slot %s", slot);
+}
+
 void assign_input(const AssignPicks &p, const Snapshot &s, bool assigning, bool removing, AssignIn &in)
 {
   in = AssignIn();
@@ -137,12 +141,9 @@ void assign_input(const AssignPicks &p, const Snapshot &s, bool assigning, bool 
   in.spool = p.spool;
   in.page = p.page;
   in.named = p.named;
-  in.inFlight = assigning;
-  in.removing = removing;
-  in.justAssigned = p.done == AssignDone::Assigned;
-  in.justRemoved = p.done == AssignDone::Removed;
-  in.assignedSlot = p.sentNumber;
-  if (p.sentSlot >= 0) name_slot(in.assignedName, sizeof(in.assignedName), p.sentSlot);
+  in.inFlight = assigning && p.done == AssignDone::None;
+  in.removing = removing && p.done == AssignDone::None;
+  in.settling = (assigning || removing) && p.done != AssignDone::None;
   copy(in.error, sizeof(in.error), p.error);
 
   // Not the printer before, whose status is there until this one's has come.
@@ -154,7 +155,7 @@ void assign_input(const AssignPicks &p, const Snapshot &s, bool assigning, bool 
   in.slotCount = s.slotCount;
   in.selected = p.slot >= 0 ? slot_index(s, p.slot) : -1;
   const int sentAt = p.sentSlot >= 0 ? slot_index(s, p.sentSlot) : -1;
-  if (sentAt >= 0) in.assignedSlot = sentAt + 1;
+  if (p.done == AssignDone::Assigned) in.assigned = sentAt;
   for (int i = 0; i < s.slotCount && i < MAX_SLOTS; i++) {
     const Slot &slot = s.slots[i];
     AssignSlotIn &d = in.slots[i];
@@ -162,10 +163,17 @@ void assign_input(const AssignPicks &p, const Snapshot &s, bool assigning, bool 
     copy(d.type, sizeof(d.type), slot.type);
     d.rgb = slot.rgb;
     d.empty = slot.empty || !slot.type[0];
-    // A spool Bambuddy has just taken out is still in `s` until that has been read again.
-    const Assignment *a = in.justRemoved && removing && i == sentAt ? nullptr : assignment_of(s, slot);
-    d.spool = a != nullptr;
-    if (a) copy(d.color, sizeof(d.color), a->name);
+    if (in.settling && i == sentAt) { // Bambuddy said yes, and `s` is from before that
+      if (p.done == AssignDone::Removed) continue;
+      d.spool = p.sentSpool.id;
+      d.remainG = p.sentSpool.remainG;
+      copy(d.color, sizeof(d.color), p.sentSpool.name);
+    } else if (const Assignment *a = assignment_of(s, slot)) {
+      if (in.settling && p.done == AssignDone::Assigned && a->spoolId == p.sentSpool.id) continue; // it has moved
+      d.spool = a->spoolId;
+      d.remainG = a->remainG;
+      copy(d.color, sizeof(d.color), a->name);
+    }
   }
 }
 
@@ -173,7 +181,8 @@ void resolveAssign(const AssignIn &in, AssignOut &out)
 {
   out = AssignOut();
   out.printerFilled = in.printer;
-  out.spoolFilled = in.spool && !in.justAssigned;
+  out.spoolFilled = in.spool;
+  const bool busy = in.inFlight || in.removing || in.settling;
 
   int slots = in.slotCount;
   if (slots < 0) slots = 0;
@@ -200,7 +209,7 @@ void resolveAssign(const AssignIn &in, AssignOut &out)
 
   out.prevOn = out.showSlots && out.page > 0;
   out.nextOn = out.showSlots && out.page + 1 < out.pages;
-  out.tilesLive = in.printer && in.spool && !in.justAssigned && !in.inFlight && !in.removing && out.showSlots;
+  out.tilesLive = out.showSlots && !busy; // also without a spool: to see what can be taken out
 
   if (out.showSlots) {
     int first = out.page * ASSIGN_PAGE;
@@ -213,27 +222,35 @@ void resolveAssign(const AssignIn &in, AssignOut &out)
       t.number = at + 1;
       if (in.named) snprintf(t.label, sizeof(t.label), "SLOT %s", s.name);
       else snprintf(t.label, sizeof(t.label), "SLOT %d", t.number);
-      t.assigned = in.justAssigned && t.number == in.assignedSlot;
-      copy(t.type, sizeof(t.type), s.empty || !s.type[0] ? "Empty" : s.type);
-      copy(t.color, sizeof(t.color), t.assigned ? "Assigned" : s.color);
-      t.rgb = s.rgb;
+      t.assigned = at == in.assigned;
+      if (t.assigned) snprintf(t.label + strlen(t.label), sizeof(t.label) - strlen(t.label), " \xC2\xB7 ASSIGNED");
       t.empty = s.empty || !s.type[0];
-      t.selected = in.selected == at && !in.justAssigned;
+      copy(t.type, sizeof(t.type), t.empty ? "Empty" : s.type);
+      t.rgb = s.rgb;
+      t.selected = in.selected == at;
+      if (!s.spool) {
+        copy(t.color, sizeof(t.color), "No spool assigned");
+        continue;
+      }
+      copy(t.color, sizeof(t.color), s.color);
+      snprintf(t.spool, sizeof(t.spool), "#%d", s.spool);
+      if (s.remainG >= 0) snprintf(t.left, sizeof(t.left), "%d g", s.remainG);
+      t.low = s.remainG >= 0 && s.remainG < SPOOL_LOW_G;
     }
   }
 
-  const bool both = in.printer && in.spool && !in.justAssigned;
-  const bool picked = both && in.selected >= 0 && in.selected < slots;
+  const bool both = in.printer && in.spool;
+  const bool chosen = out.showSlots && in.selected >= 0 && in.selected < slots;
+  const bool picked = both && chosen;
+  const bool there = picked && in.spoolId > 0 && in.slots[in.selected].spool == in.spoolId;
 
-  char slot[12] = "", sent[12];
+  char slot[12] = "";
   if (picked && in.named) copy(slot, sizeof(slot), in.slots[in.selected].name);
   else snprintf(slot, sizeof(slot), "%d", in.selected + 1);
-  if (in.named) copy(sent, sizeof(sent), in.assignedName);
-  else snprintf(sent, sizeof(sent), "%d", in.assignedSlot);
 
-  // Also without a spool to put in its place.
-  out.showRemove = out.showSlots && !in.justAssigned && in.selected >= 0 && in.selected < slots && in.slots[in.selected].spool;
-  out.removeOn = out.showRemove && !in.inFlight && !in.removing;
+  // Also without a spool to put in its place. It doesn't say which slot, so that has to be in view.
+  out.showRemove = chosen && in.selected / ASSIGN_PAGE == out.page && in.slots[in.selected].spool > 0;
+  out.removeOn = out.showRemove && !busy;
   if (in.removing) out.removeText = "Removing...";
 
   // What is still missing, in the words for this board.
@@ -246,12 +263,6 @@ void resolveAssign(const AssignIn &in, AssignOut &out)
   if (in.error[0]) {
     copy(out.hint, sizeof(out.hint), in.error);
     out.hintTone = AssignHintTone::Fail;
-  } else if (in.justAssigned) {
-    snprintf(out.hint, sizeof(out.hint), "Spool assigned to slot %s", sent);
-    out.hintTone = AssignHintTone::Ok;
-  } else if (in.justRemoved) {
-    snprintf(out.hint, sizeof(out.hint), "Spool removed from slot %s", sent);
-    out.hintTone = AssignHintTone::Ok;
   } else if (both) {
     copy(out.hint, sizeof(out.hint), "Pick a slot, then assign");
     out.hintTone = AssignHintTone::Teal;
@@ -259,23 +270,13 @@ void resolveAssign(const AssignIn &in, AssignOut &out)
     copy(out.hint, sizeof(out.hint), need);
   }
 
-  if (in.justAssigned) {
-    snprintf(out.button, sizeof(out.button), "Assigned to slot %s", sent);
-    out.btn = AssignBtnStyle::Assigned;
-    out.btnEnabled = false;
-  } else if (picked && !in.inFlight && !in.removing && !in.error[0]) {
+  if (there && !busy) {
+    snprintf(out.button, sizeof(out.button), "Already in slot %s", slot);
+  } else if (picked && (busy || !in.error[0])) {
     snprintf(out.button, sizeof(out.button), "Assign to slot %s", slot);
-    out.btn = AssignBtnStyle::Enabled;
-    out.btnEnabled = true;
-  } else if (picked && (in.inFlight || in.removing)) {
-    snprintf(out.button, sizeof(out.button), "Assign to slot %s", slot);
-    out.btn = AssignBtnStyle::Disabled;
-    out.btnEnabled = false;
-  } else if (both) {
-    copy(out.button, sizeof(out.button), "Pick a slot");
-    out.btn = AssignBtnStyle::Disabled;
+    out.btnEnabled = !busy;
   } else {
-    copy(out.button, sizeof(out.button), need);
-    out.btn = AssignBtnStyle::Disabled;
+    copy(out.button, sizeof(out.button), both ? "Pick a slot" : need);
   }
+  out.btn = out.btnEnabled ? AssignBtnStyle::Enabled : AssignBtnStyle::Disabled;
 }
