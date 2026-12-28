@@ -63,7 +63,7 @@ ICONS = {
 
 # The logo on the loading screen, by width: its two words are wider than they are high.
 LOGO = {
-    "logo_mark": ("logo_mark.svg", 88),
+    "logo_mark": ("logo_mark.svg", 60),
     "logo_deck": ("logo_deck.svg", 119),
     "logo_buddy": ("logo_buddy.svg", 159),
 }

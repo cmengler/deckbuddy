@@ -163,7 +163,7 @@ static void drop_calibration()
 static void build_loading()
 {
   if (loadBox) return;
-  const int MARK_Y = 24, NAME_Y = 122, BAR_Y = 194, NOTE_Y = 214;
+  const int MARK_Y = 44, NAME_Y = 116, BAR_Y = 187, NOTE_Y = 206;
   const int TRACK_W = 160, TRACK_H = 4, SLIDER_W = 48;
   loadBox = make_screen();
   lv_obj_align(ui_icon(loadBox, &logo_mark, C_LOGO), LV_ALIGN_TOP_MID, 0, print_px(MARK_Y));
