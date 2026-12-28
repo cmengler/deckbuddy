@@ -68,7 +68,7 @@ static void draw_pill(lv_obj_t *o, lv_obj_t *label, const QueueItem &q)
 {
   static const struct {
     uint32_t bg, text;
-  } look[] = {{C_INFO_BG, C_INFO_TEXT}, {C_PICKED, C_PRINT_TEAL}, {C_PRINT_QUEUE, C_PRINT_WAIT}, {C_STAGED_BG, C_STAGED_TEXT},
+  } look[] = {{C_INFO_BG, C_INFO_TEXT}, {C_PICKED, C_ACCENT}, {C_PRINT_QUEUE, C_PRINT_WAIT}, {C_STAGED_BG, C_STAGED_TEXT},
               {C_PRINT_LOST_BG, C_PRINT_PAUSE_TEXT}}; // in the order of QueueKind
   char text[24];
   queue_pill(text, sizeof(text), q, *roster);

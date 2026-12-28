@@ -19,11 +19,12 @@ struct UiButton {
   uint64_t id = 0, idAtPress = UINT64_MAX;
   uint32_t downAt = 0;
   bool fired = false, swallowed = false;
-  // What turns light while a hold fills the button under it: its label, unless its owner has
-  // others, and an icon. `ink` is what they go back to.
+  // What changes colour while a hold fills the button under it: its label, unless its owner has
+  // others, and an icon. They turn to `heldInk`, and `ink` is what they go back to.
   lv_obj_t *lit[2] = {};
   bool isLit = false;
   lv_color_t ink = {};
+  uint32_t heldInk = 0;
 };
 
 void ui_button_create(UiButton &b, lv_obj_t *parent, void (*fire)(UiButton &), int tag = 0);

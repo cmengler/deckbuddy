@@ -197,7 +197,7 @@ static void filter_button(lv_obj_t *h, int x, int w, const char *caption, const 
   const bool byNumber = opens == Pick::Number;
   lv_obj_t *c = list_row(h, x, 0, w, HEAD_H, 8, 6, byNumber);
   lv_obj_t *names = column(c, 0);
-  text(names, Text::Caps, byNumber ? C_PRINT_TEAL : C_PRINT_DIM, caption, true);
+  text(names, Text::Caps, byNumber ? C_ACCENT : C_PRINT_DIM, caption, true);
   text(names, Text::RowTitle, C_TEXT, value, true);
   if (byNumber) {
     ui_icon(c, &icon_keypad, C_TEXT);
@@ -331,7 +331,7 @@ static void draw_number(lv_obj_t *b)
 
   const int padW = 252, w = INNER_W - padW - 8, showH = 48;
   lv_obj_t *c = card(b, 0, 0, w, BODY_H - showH - GAP, false);
-  if (v.exact) lv_obj_set_style_border_color(c, lv_color_hex(C_PRINT_TEAL), 0);
+  if (v.exact) lv_obj_set_style_border_color(c, lv_color_hex(C_ACCENT), 0);
   lv_obj_set_style_pad_hor(c, print_px(12), 0);
   lv_obj_set_flex_flow(c, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(c, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
@@ -347,7 +347,7 @@ static void draw_number(lv_obj_t *b)
 
   lv_obj_t *show = part(b, 0, BODY_H - showH, w, showH);
   paint(show, v.go ? C_PRINT_PAUSE : C_PRINT_BG, v.go ? C_PRINT_PAUSE : C_PRINT_TRACK, ROW_R);
-  lv_obj_center(text(show, Text::Button, v.go ? C_WHITE : C_PRINT_DIM, v.button));
+  lv_obj_center(text(show, Text::Button, v.go ? C_ON_ACCENT : C_PRINT_DIM, v.button));
   if (v.go) on_tap(show, number_show, 0);
 
   const int keyW = (padW - 2 * GAP) / 3, keyH = (BODY_H - 3 * GAP) / 4;

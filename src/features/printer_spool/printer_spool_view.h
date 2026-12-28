@@ -5,7 +5,7 @@
 
 static const int ASSIGN_PAGE = 2; // slot tiles on one page
 
-enum class AssignHintTone : uint8_t { Dim, Teal, Fail };
+enum class AssignHintTone : uint8_t { Dim, Accent, Fail };
 enum class AssignBtnStyle : uint8_t { Disabled, Enabled };
 
 enum class AssignDone : uint8_t { None, Assigned, Removed };

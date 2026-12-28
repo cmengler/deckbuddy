@@ -79,7 +79,7 @@ static void upright(lv_obj_t *o, int gap) // stacks its parts in its middle
 static void make_switch(lv_obj_t *parent, bool on)
 {
   lv_obj_t *track = part(parent, 0, 0, 44, 24);
-  paint(track, on ? C_PRINT_TEAL : C_PRINT_TRACK, 0, 12);
+  paint(track, on ? C_ACCENT : C_PRINT_TRACK, 0, 12);
   lv_obj_set_style_border_width(track, 0, 0);
   lv_obj_t *knob = part(track, on ? 23 : 3, 3, 18, 18);
   paint(knob, on ? C_PRINT_BG : C_PRINT_DIM, 0, 9);
@@ -101,7 +101,7 @@ static void next_button(lv_obj_t *parent, const char *label, void (*fire)(UiButt
   make_button(btnNext, parent, fire, 0, INNER_W - NEXT_W, FOOT_Y, NEXT_W, FOOT_H);
   ui_button_set(btnNext.b, label, Kind::Neutral, false);
   ui_button_enable(btnNext.b, on);
-  ui_fill_button(btnNext.b, on ? C_PRINT_PAUSE : C_NEXT_OFF, on ? C_TEXT : C_PRINT_OFF, Text::Button);
+  ui_fill_button(btnNext.b, on ? C_PRINT_PAUSE : C_NEXT_OFF, on ? C_ON_ACCENT : C_PRINT_OFF, Text::Button);
   ui_place_icon(btnNext.b, btnNext.icon, nullptr, C_TEXT);
 }
 
@@ -246,7 +246,7 @@ static void head(const char *title, const char *sub, uint32_t subColour = C_PRIN
   in_a_row(dots, 4);
   for (int i = 0; i < 5; i++) {
     lv_obj_t *d = part(dots, 0, 0, i == at ? 16 : 6, 6);
-    paint(d, i == at ? C_PRINT_TEAL : i < at ? C_TEAL_PASSED : C_PRINT_TRACK, 0, 3);
+    paint(d, i == at ? C_ACCENT : i < at ? C_ACCENT_PASSED : C_PRINT_TRACK, 0, 3);
     lv_obj_set_style_border_width(d, 0, 0);
   }
   lv_obj_align(dots, LV_ALIGN_RIGHT_MID, 0, 0);
@@ -258,7 +258,7 @@ static void target_card(lv_obj_t *parent, int x, bool any, const char *title, co
   lv_obj_t *c = card(parent, x, 70, HALF, 86, picked);
   lv_obj_set_style_pad_hor(c, print_px(12), 0);
   in_a_row(c, 10);
-  icon_ring(c, 44, {any ? &icon_users : &icon_print, C_PRINT_BG, picked ? C_PRINT_TEAL : C_PRINT_TRACK, picked ? C_PRINT_TEAL : C_PRINT_WAIT});
+  icon_ring(c, 44, {any ? &icon_users : &icon_print, C_PRINT_BG, picked ? C_ACCENT : C_PRINT_TRACK, picked ? C_ACCENT : C_PRINT_WAIT});
   lv_obj_t *names = column(c, 2);
   text(names, Text::Title, can ? C_TEXT : C_PRINT_OFF, title, true);
   text(names, Text::Caption, C_PRINT_DIM, sub, true);
@@ -283,7 +283,7 @@ static void draw_target(lv_obj_t *b)
   text(what, Text::Caption, C_PRINT_DIM, line);
   if (j.sliced[0]) {
     snprintf(label, sizeof(label), "SLICED FOR %s", j.sliced);
-    text(strip, Text::Caps, C_PRINT_TEAL, label);
+    text(strip, Text::Caps, C_ACCENT, label);
   }
   const char *model = job_model(j);
   target_card(b, 0, false, "Specific printer", "Pick which one", true);
@@ -317,7 +317,7 @@ static void draw_printers(lv_obj_t *b, const Roster &r)
     lv_obj_set_style_pad_hor(c, print_px(7), 0);
     in_a_row(c, 6);
     lv_obj_t *mark = part(c, 0, 0, 20, 20); // round: one can be chosen
-    paint(mark, picked ? C_PRINT_TEAL : C_PRINT_BG, picked ? C_PRINT_TEAL : C_PRINT_QUIET, 10);
+    paint(mark, picked ? C_ACCENT : C_PRINT_BG, picked ? C_ACCENT : C_PRINT_QUIET, 10);
     if (picked) lv_obj_center(ui_icon(mark, &icon_check_sm, C_PRINT_BG));
     lv_obj_t *names = column(c, 1);
     text(names, Text::RowTitle, C_TEXT, p.name, true);
@@ -361,7 +361,7 @@ static void filament_row(lv_obj_t *b, int i, int y, int w, int h)
     return;
   }
   const bool good = tray && tray_matches(f, *tray) && tray_fits(f, *tray, draft.exact[i]);
-  paint(chip, good ? C_TEAL_BG : C_MISS_BG, good ? C_TEAL_LINE : C_PRINT_WRENCH, 8);
+  paint(chip, good ? C_ACCENT_BG : C_MISS_BG, good ? C_ACCENT_LINE : C_PRINT_WRENCH, 8);
   if (tray) {
     colour_dot(chip, 14, tray->slot.rgb);
     job_slot(line, sizeof(line), *tray);
@@ -496,7 +496,7 @@ static void draw_when(lv_obj_t *b)
     lv_obj_t *c = card(b, i * (w + gap), 0, w, h, picked);
     lv_obj_set_style_pad_hor(c, print_px(8), 0);
     upright(c, 6);
-    ui_icon(c, cards[i].icon, !cards[i].can ? C_PRINT_OFF : picked ? C_PRINT_TEAL : C_PRINT_WAIT);
+    ui_icon(c, cards[i].icon, !cards[i].can ? C_PRINT_OFF : picked ? C_ACCENT : C_PRINT_WAIT);
     text(c, Text::Title, cards[i].can ? C_TEXT : C_PRINT_OFF, cards[i].title);
     middle(text(c, Text::Caption, C_PRINT_DIM, cards[i].sub));
     if (cards[i].can) on_tap(c, when_tap, (int)cards[i].when);
@@ -514,14 +514,14 @@ static void draw_schedule(lv_obj_t *b)
   if (!job_can_go_on(step, draft, store.trays)) snprintf(line, sizeof(line), "Pick a time from now");
   else if (strncmp(when, "In ", 3) == 0) snprintf(line, sizeof(line), "Starts in %s", when + 3);
   else snprintf(line, sizeof(line), "%s", when);
-  head("Start in", line, C_PRINT_TEAL);
+  head("Start in", line, C_ACCENT);
   for (int i = 0; i < 3; i++) {
     const int x = i * (w + gap);
     make_symbol(btnStep[i * 2], b, LV_SYMBOL_UP, step_fire, i * 2, x, 0, w, h);
     make_symbol(btnStep[i * 2 + 1], b, LV_SYMBOL_DOWN, step_fire, i * 2 + 1, x, FOOT_Y - 8 - h, w, h);
     lv_obj_t *c = card(b, x, h + 4, w, boxH, true);
     upright(c, 0);
-    text(c, Text::Caps, C_PRINT_TEAL, names[i]);
+    text(c, Text::Caps, C_ACCENT, names[i]);
     snprintf(line, sizeof(line), "%d", value[i]);
     text(c, Text::Headline, C_TEXT, line);
   }
@@ -554,7 +554,7 @@ static void draw_review(lv_obj_t *b, const Roster &r)
   job_amount(line, sizeof(line), store.job);
   lv_obj_set_flex_grow(text(strip, Text::Caption, C_PRINT_DIM, line), 1);
   job_when(line, sizeof(line), draft, store.job, store.now);
-  text(strip, Text::Mark, C_PRINT_TEAL, line);
+  text(strip, Text::Mark, C_ACCENT, line);
   for (int i = 0; i < 3; i++) switch_row(b, 0, (i + 1) * (rowH + gap), INNER_W, rowH, options[i], on[i], option_tap, i);
 
   const bool changed = draft_changed(draft, store.job);

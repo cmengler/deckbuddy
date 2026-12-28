@@ -257,7 +257,7 @@ void resolveAssign(const AssignIn &in, AssignOut &out)
     out.hintTone = AssignHintTone::Fail;
   } else if (both) {
     copy(out.hint, sizeof(out.hint), "Pick a slot, then assign");
-    out.hintTone = AssignHintTone::Teal;
+    out.hintTone = AssignHintTone::Accent;
   } else {
     copy(out.hint, sizeof(out.hint), need);
   }

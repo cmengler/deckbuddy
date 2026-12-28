@@ -77,8 +77,8 @@ static void build_card(int i)
   static const struct {
     const char *name, *hint;
     RingLook ring;
-  } looks[CARDS] = {{"Printers", "Status, controls", {&icon_print, C_INFO_BG, C_PRINT_BLUE, C_PRINT_BLUE}},
-                    {"Assign", "Spool to slot", {&icon_nfc, C_TEAL_BG, C_TEAL_LINE, C_PRINT_TEAL}},
+  } looks[CARDS] = {{"Printers", "Status, controls", {&icon_print, C_INFO_BG, C_ACCENT, C_ACCENT}},
+                    {"Assign", "Spool to slot", {&icon_nfc, C_ACCENT_BG, C_ACCENT_LINE, C_ACCENT}},
                     {"Queue", "", {&icon_queue, C_WARM_BG, C_WARM_LINE, C_PRINT_PAUSE_TEXT}},
                     {"Reset Device", "Hold for settings", {&icon_restart, C_PRINT_QUEUE, C_CARET_OFF, C_PRINT_QUIET_TEXT}}};
   const auto &look = looks[i];

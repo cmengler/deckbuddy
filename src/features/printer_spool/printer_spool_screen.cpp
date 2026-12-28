@@ -224,7 +224,7 @@ static void build()
   for (int i = 0; i < 2; i++) {
     lv_obj_t *c = emptyCard[i] = card(box, PAD + i * (cardW + 8), CARDS_Y, cardW, CARDS, false);
     on_tap(c, card_tap, i);
-    emptyNfc[i] = ui_icon(c, &icon_nfc, C_PRINT_TEAL);
+    emptyNfc[i] = ui_icon(c, &icon_nfc, C_ACCENT);
     lv_obj_align(emptyNfc[i], LV_ALIGN_TOP_MID, 0, print_px(5));
     start_pulse(emptyNfc[i]);
     lblScan[i] = text(c, Text::RowTitle, C_TEXT, i == PRINTER ? "Printer" : "Spool");
@@ -235,7 +235,7 @@ static void build()
     in_a_row(fillBox[i], 10);
     fillMark[i] = part(fillBox[i], 0, 0, 40, 40);
     lv_obj_t *lines = column(fillBox[i], 1);
-    lblKicker[i] = text(lines, Text::Caps, C_PRINT_TEAL, "", true);
+    lblKicker[i] = text(lines, Text::Caps, C_ACCENT, "", true);
     lblName[i] = text(lines, Text::Title, C_TEXT, "", true);
     lblSub[i] = text(lines, Text::Caption, C_PRINT_DIM, "", true);
     caret[i] = ui_label(fillBox[i], symbol_font(), C_PRINT_DIM, 0, 0, 0);
@@ -285,7 +285,7 @@ static void draw_card(int i, bool filled)
 {
   lv_obj_t *c = emptyCard[i];
   lv_obj_set_style_bg_color(c, lv_color_hex(filled ? C_PRINT_CARD : C_PRINT_BG), 0);
-  lv_obj_set_style_border_color(c, lv_color_hex(filled ? C_PRINT_TEAL : C_PRINT_QUIET), 0);
+  lv_obj_set_style_border_color(c, lv_color_hex(filled ? C_ACCENT : C_PRINT_QUIET), 0);
   ui_show(emptyNfc[i], !filled && drawnReader);
   ui_show(lblScan[i], !filled);
   ui_show(lblTap[i], !filled);
@@ -318,7 +318,7 @@ static void draw_tile(int i, const AssignTile &t, bool live)
   lv_obj_set_style_text_color(lblType[i], lv_color_hex(t.empty ? C_PRINT_DIM : C_TEXT), 0);
   paint(swatch[i], t.empty ? C_PRINT_CARD : t.rgb, C_CARET_OFF, 9);
   const uint32_t bg = t.assigned ? C_GOOD_BG : t.selected ? C_PICKED : C_PRINT_CARD;
-  const uint32_t line = t.assigned ? C_PRINT_OK : t.selected ? C_PRINT_TEAL : C_PRINT_LINE;
+  const uint32_t line = t.assigned ? C_PRINT_OK : t.selected ? C_ACCENT : C_PRINT_LINE;
   lv_obj_set_style_bg_color(tile[i], lv_color_hex(bg), 0);
   lv_obj_set_style_border_color(tile[i], lv_color_hex(line), 0);
   if (live) lv_obj_add_flag(tile[i], LV_OBJ_FLAG_CLICKABLE);
@@ -364,7 +364,7 @@ static void draw(const Snapshot &s, const Roster &r)
   resolveAssign(in, v);
   picks.page = v.page;
 
-  const uint32_t tone = v.hintTone == AssignHintTone::Teal   ? C_PRINT_TEAL
+  const uint32_t tone = v.hintTone == AssignHintTone::Accent ? C_ACCENT
                         : v.hintTone == AssignHintTone::Fail ? C_PRINT_FAIL
                                                              : C_PRINT_DIM;
   say(lblHint, v.hint);
@@ -416,7 +416,7 @@ static void draw(const Snapshot &s, const Roster &r)
   say(assignLbl, in.inFlight ? "Assigning..." : v.button);
   const bool go = v.btn == AssignBtnStyle::Enabled;
   paint(assignBtn, go ? C_PRINT_PAUSE : C_PRINT_BG, go ? C_PRINT_PAUSE : C_PRINT_TRACK, ROW_R);
-  lv_obj_set_style_text_color(assignLbl, lv_color_hex(go ? C_WHITE : C_PRINT_OFF), 0);
+  lv_obj_set_style_text_color(assignLbl, lv_color_hex(go ? C_ON_ACCENT : C_PRINT_OFF), 0);
 }
 
 // ---------------------------------------------------------------- open, close, results

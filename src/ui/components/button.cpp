@@ -30,6 +30,10 @@ void ui_fill_button(UiButton &b, uint32_t fill, uint32_t ink, Text style)
   lv_obj_set_style_bg_color(b.btn, lv_color_hex(fill), 0);
   shape(b, fill, ink);
   words_of(b, style);
+  if (fill != C_ACCENT) return;
+  // Light words can't be read on what the hold has yet to fill: they stay dark, on a lighter fill.
+  b.heldInk = ink;
+  if (b.fill) lv_obj_set_style_bg_color(b.fill, lv_color_hex(C_FILL_ACCENT), 0);
 }
 
 void quiet_look(UiButton &b, uint32_t ink)

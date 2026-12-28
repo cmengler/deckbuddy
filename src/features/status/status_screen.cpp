@@ -92,8 +92,8 @@ static void style_print_buttons()
       lv_obj_set_style_bg_color(b.btn, lv_color_hex(b.enabled ? C_PRINT_PAUSE : C_GREY), 0);
       lv_obj_set_style_border_width(b.btn, print_px(2), 0);
       lv_obj_set_style_border_color(b.btn, lv_color_hex(b.enabled ? C_PRINT_PAUSE : C_GREY), 0);
-      lv_obj_set_style_text_color(b.label, lv_color_hex(C_TEXT), 0);
-      lv_obj_set_style_text_color(btnSym[i], lv_color_hex(C_TEXT), 0);
+      lv_obj_set_style_text_color(b.label, lv_color_hex(b.enabled ? C_ON_ACCENT : C_TEXT), 0);
+      lv_obj_set_style_text_color(btnSym[i], lv_color_hex(b.enabled ? C_ON_ACCENT : C_TEXT), 0);
       lv_obj_set_style_text_font(b.label, font_of(Text::Button), 0);
     }
     lv_obj_update_layout(b.btn);

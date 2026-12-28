@@ -65,7 +65,7 @@ static uint32_t head_color(PanelView v)
   switch (v) {
   case PanelView::Heating:
   case PanelView::Starting:
-  case PanelView::Ready: return C_PRINT_TEAL;
+  case PanelView::Ready: return C_ACCENT;
   case PanelView::Paused:
   case PanelView::PausedNoAnswer:
   case PanelView::QueueHeld: return C_PRINT_PAUSE_TEXT;
@@ -148,7 +148,7 @@ void panel_create(lv_obj_t *mainBox)
   lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_style_pad_row(card, print_px(4), 0);
 
-  lblHead = make_label(card, font_of(Text::Headline), C_PRINT_TEAL);
+  lblHead = make_label(card, font_of(Text::Headline), C_ACCENT);
   lblSub = make_label(card, font_of(Text::Body), C_PRINT_DIM);
   lv_obj_set_width(lblSub, lv_pct(100));
   lv_label_set_long_mode(lblSub, LV_LABEL_LONG_DOT);
@@ -346,7 +346,8 @@ static void style_action(UiButton &b, lv_obj_t *icon, const Action &a, bool lock
     ui_outline_button(b, C_PRINT_PAUSE, C_PRINT_BTN_TEXT, Text::Button);
     text = C_PRINT_BTN_TEXT;
   } else {
-    ui_fill_button(b, C_PRINT_PAUSE, C_TEXT, Text::Button);
+    ui_fill_button(b, C_PRINT_PAUSE, C_ON_ACCENT, Text::Button);
+    text = C_ON_ACCENT;
   }
 
   const lv_image_dsc_t *glyph = nullptr;
@@ -367,7 +368,7 @@ static void fill_queue(const Snapshot &s, int maxRows, bool readyOutline)
     say(lblQName[n], name);
     say(lblQTime[n], dur);
     lv_obj_set_style_border_width(queueRow[n], (readyOutline && n == 0) ? print_px(2) : 0, 0);
-    lv_obj_set_style_border_color(queueRow[n], lv_color_hex(C_PRINT_TEAL), 0);
+    lv_obj_set_style_border_color(queueRow[n], lv_color_hex(C_ACCENT), 0);
     ui_show(queueRow[n], true);
     n++;
   };

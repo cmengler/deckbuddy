@@ -9,7 +9,7 @@ lv_obj_t *card(lv_obj_t *parent, int x, int y, int w, int h, bool picked)
 
 void card_look(lv_obj_t *box, bool picked)
 {
-  paint(box, picked ? C_PICKED : C_PRINT_CARD, picked ? C_PRINT_TEAL : C_PRINT_LINE, CARD_R);
+  paint(box, picked ? C_PICKED : C_PRINT_CARD, picked ? C_ACCENT : C_PRINT_LINE, CARD_R);
 }
 
 lv_obj_t *list_row(lv_obj_t *parent, int x, int y, int w, int h, int pad, int gap, bool picked)

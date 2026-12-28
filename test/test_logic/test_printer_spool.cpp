@@ -381,7 +381,7 @@ static void test_assign_both_no_slot()
   AssignOut o;
   resolveAssign(in, o);
   TEST_ASSERT_EQUAL_STRING("Pick a slot, then assign", o.hint);
-  TEST_ASSERT_EQUAL(AssignHintTone::Teal, o.hintTone);
+  TEST_ASSERT_EQUAL(AssignHintTone::Accent, o.hintTone);
   TEST_ASSERT_EQUAL_STRING("Pick a slot", o.button);
   TEST_ASSERT_EQUAL(AssignBtnStyle::Disabled, o.btn);
   TEST_ASSERT_FALSE(o.btnEnabled);
