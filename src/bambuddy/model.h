@@ -152,6 +152,7 @@ struct Roster {
   int connected = 0;   // pills other than Offline
   int printing = 0;
   int errors = 0;
+  char app[24] = "";   // what the server calls itself: "Bambuddy" or "Printbuddy"; empty until it has said
   PrinterCard printers[MAX_PRINTERS];
 };
 

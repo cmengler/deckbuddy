@@ -31,6 +31,7 @@ static bool edit_shots(const std::string &dir)
   Roster r;
   r.attempted = r.known = true;
   r.seq = 950;
+  snprintf(r.app, sizeof(r.app), "Bambuddy");
   static const char *const models[] = {"P1S", "A1", "A1", "P1S", "P1S", "X1C", "P1S"};
   for (int i = 0; i < 7; i++) {
     PrinterCard &p = r.printers[r.count++];
@@ -191,6 +192,7 @@ bool queue_shots(const std::string &dir)
   Roster r;
   r.attempted = r.known = true;
   r.seq = 900;
+  snprintf(r.app, sizeof(r.app), "Bambuddy");
   r.count = r.connected = 2;
   r.printing = 1;
   r.printers[0].id = 1;

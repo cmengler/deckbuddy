@@ -23,6 +23,9 @@ The wrench on a printer's screen opens Maintenance: its tasks, most urgent first
 see when it was last done and how often it repeats, and hold the button there to mark it done in
 Bambuddy.
 
+The top of Home names the server the panel is connected to, Bambuddy or Printbuddy. The name comes from
+the server's `manifest.json`.
+
 Hold Reset Device on Home to restart the panel into its settings. It erases nothing.
 
 ## Build and flash
