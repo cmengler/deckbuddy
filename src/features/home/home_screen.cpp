@@ -22,8 +22,9 @@
 static const int GAP = 8;
 static const int CARD_W = (INNER_W - GAP) / 2, CARD_H = (BODY_H - GAP) / 2; // two rows of two
 static const int CIRCLE = 56;
-static const int LOGO_Y = 9, NAMES_X = PAD + 36 + 10; // the logo is 36 square
+static const int LOGO_Y = 8, NAMES_X = PAD + 36 + 10; // the logo is 36 square
 static const int LINK_W = 120;                        // kept free at the right for the connection
+static const int LINK_Y = 20;                         // level with the middle of the logo
 enum { PRINTERS, ASSIGN, QUEUE, RESET, CARDS };
 
 static lv_obj_t *box, *lblTitle, *lblFleet, *dot, *lblLink;
@@ -137,7 +138,7 @@ static void build()
   lv_obj_set_style_text_font(lblLink, font_of(Text::Label), 0);
   lv_obj_set_style_text_color(lblLink, lv_color_hex(C_PRINT_OK), 0);
   lv_label_set_text(lblLink, "Connected");
-  lv_obj_align(lblLink, LV_ALIGN_TOP_RIGHT, print_px(-PAD), print_px(16));
+  lv_obj_align(lblLink, LV_ALIGN_TOP_RIGHT, print_px(-PAD), print_px(LINK_Y));
 
   dot = ui_plain(box);
   lv_obj_set_size(dot, print_px(8), print_px(8));
@@ -189,7 +190,7 @@ static void draw(const Snapshot &, const Roster &r)
     lv_label_set_text(lblLink, link);
     lv_obj_set_style_text_color(lblLink, lv_color_hex(color), 0);
     lv_obj_set_style_bg_color(dot, lv_color_hex(color), 0);
-    lv_obj_align(lblLink, LV_ALIGN_TOP_RIGHT, print_px(-PAD), print_px(16));
+    lv_obj_align(lblLink, LV_ALIGN_TOP_RIGHT, print_px(-PAD), print_px(LINK_Y));
     lv_obj_update_layout(lblLink);
     lv_obj_align_to(dot, lblLink, LV_ALIGN_OUT_LEFT_MID, print_px(-6), 0);
   }
