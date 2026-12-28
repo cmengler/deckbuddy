@@ -8,7 +8,7 @@ void run_poller_tests();
 void run_poll_session_tests();
 void run_status_tests();
 void run_printers_tests();
-void run_filament_tests();
+void run_printer_spool_tests();
 void run_maintenance_tests();
 void run_queue_tests();
 void run_job_edit_tests();

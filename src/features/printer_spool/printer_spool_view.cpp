@@ -1,4 +1,4 @@
-#include "features/filament/assign_view.h"
+#include "features/printer_spool/printer_spool_view.h"
 #include "bambuddy/command_rules.h"
 #include "ui/format.h"
 

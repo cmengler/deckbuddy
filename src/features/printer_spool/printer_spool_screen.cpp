@@ -1,15 +1,15 @@
 // 480x272 Assign screen: a printer and a spool, each scanned from its tag or picked from a list
-// (assign_pick_screen.cpp), then the slot. One tree, made when it is opened and taken away when it
+// (printer_spool_pick_screen.cpp), then the slot. One tree, made when it is opened and taken away when it
 // closes; changes only rewrite labels and colours. Nothing is sent before a button is pressed.
 // Opened from Home with nothing chosen, or from a printer's status screen for that printer.
-#include "features/filament/assign_screen.h"
-#include "features/filament/assign_pick_screen.h"
+#include "features/printer_spool/printer_spool_screen.h"
+#include "features/printer_spool/printer_spool_pick_screen.h"
 #include "ui/fonts.h"
 #include "ui/icons.h"
 #include "platform/nfc.h"
 #include "ui/panel.h"
 #include "ui/parts.h"
-#include "features/filament/assign_view.h"
+#include "features/printer_spool/printer_spool_view.h"
 #include "bambuddy/service.h"
 #include "bambuddy/text.h"
 #include "ui/button_kind.h"
@@ -126,7 +126,7 @@ static bool look_up_spool()
 
 // ---------------------------------------------------------------- what a tap does
 
-// The app takes it from there (assign_claim): another printer can have been picked meanwhile, and
+// The app takes it from there (printer_spool_claim): another printer can have been picked meanwhile, and
 // the status screen waits until this one has been read again.
 static void back_to_printer()
 {
@@ -441,18 +441,18 @@ static void open()
 static void open_fire(UiButton &)
 {
   let_go();
-  nav_show(ScreenId::Assign);
+  nav_show(ScreenId::PrinterSpool);
   begin(ui_session.rendered.printerId); // the one being read already
 }
 
-void assign_create(lv_obj_t *header) { make_header_icon(btnOpen, header, &icon_spool, open_fire); }
+void printer_spool_create(lv_obj_t *header) { make_header_icon(btnOpen, header, &icon_spool, open_fire); }
 
 // The spool is offered only for a printer that has somewhere to put one.
-void assign_draw_badge(const Snapshot &s) { ui_show(btnOpen.btn, s.slotCount > 0); }
+void printer_spool_draw_badge(const Snapshot &s) { ui_show(btnOpen.btn, s.slotCount > 0); }
 
-bool assign_claim(int &printerId)
+bool printer_spool_claim(int &printerId)
 {
-  if (!nav_showing(ScreenId::Assign) || claim <= 0) return false;
+  if (!nav_showing(ScreenId::PrinterSpool) || claim <= 0) return false;
   printerId = claim;
   claim = 0;
   return true;
@@ -480,13 +480,13 @@ static bool tick(const Snapshot &s, const Roster &r)
   return look_up_spool() || nfc_ready() != drawnReader || pick_tick();
 }
 
-void assign_on_result(Command cmd, bool ok, const char *toast)
+void printer_spool_on_result(Command cmd, bool ok, const char *toast)
 {
-  if (!nav_showing(ScreenId::Assign)) return;
+  if (!nav_showing(ScreenId::PrinterSpool)) return;
   char notice[48];
   assign_result(picks, cmd, ok, toast, notice, sizeof(notice));
   ui_notice(notice, !ok);
   ui_redraw_soon();
 }
 
-const Screen assign_screen = {open, draw, close, tick, false};
+const Screen printer_spool_screen = {open, draw, close, tick, false};

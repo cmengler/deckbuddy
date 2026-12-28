@@ -1,6 +1,6 @@
 // Which screen is up and when it is drawn again, the LED, and dimming.
 #include "app/ui_app.h"
-#include "features/filament/assign_screen.h"
+#include "features/printer_spool/printer_spool_screen.h"
 #include "features/home/home_screen.h"
 #include "features/maintenance/maintenance_screen.h"
 #include "features/printers/printers_screen.h"
@@ -66,9 +66,9 @@ void ui_begin()
   nav_add(ScreenId::Printers, printers_screen);
   nav_add(ScreenId::Home, home_screen);
   nav_add(ScreenId::Queue, queue_screen);
-  nav_add(ScreenId::Assign, assign_screen);
+  nav_add(ScreenId::PrinterSpool, printer_spool_screen);
   status_create(printers_create, [](lv_obj_t *header) {
-    assign_create(header);
+    printer_spool_create(header);
     tasks_create(header);
   });
 
@@ -112,7 +112,7 @@ static void draw(const Snapshot &s)
     return;
   }
   tasks_draw_badge(s);
-  assign_draw_badge(s);
+  printer_spool_draw_badge(s);
   status_draw(panelView, s, model_of(s));
 }
 
@@ -157,7 +157,7 @@ static bool wants_someone()
 static bool shows_fleet()
 {
   const ScreenId id = nav_current();
-  return id == ScreenId::Home || id == ScreenId::Printers || id == ScreenId::Queue || id == ScreenId::Assign;
+  return id == ScreenId::Home || id == ScreenId::Printers || id == ScreenId::Queue || id == ScreenId::PrinterSpool;
 }
 
 void ui_set_roster(const Roster &r)
@@ -207,9 +207,9 @@ void ui_update(const Snapshot &incoming)
                   (ui_session.pend.cmd == Command::QueueEdit && jobedit_showing() && !strstr(s.toast, "but")) ||
                   (ui_session.pend.cmd == Command::QueueMove && nav_showing(ScreenId::Queue))); // the new position says it
     // Only the answer to what that screen is waiting for: one it was left with can come after it was opened again.
-    bool assignResult = nav_showing(ScreenId::Assign) && ui_session.pend.active && s.answeredRequest == ui_session.pend.request &&
+    bool assignResult = nav_showing(ScreenId::PrinterSpool) && ui_session.pend.active && s.answeredRequest == ui_session.pend.request &&
                         (ui_session.pend.cmd == Command::AssignSpool || ui_session.pend.cmd == Command::UnassignSpool);
-    if (assignResult) assign_on_result(ui_session.pend.cmd, !s.toastBad, s.toast);
+    if (assignResult) printer_spool_on_result(ui_session.pend.cmd, !s.toastBad, s.toast);
     else if (s.toast[0] && !inRow) ui_notice(s.toast, s.toastBad);
     if (ui_session.pend.active && s.answeredRequest == ui_session.pend.request) {
       ui_session.pend.answered = !s.toastBad;
@@ -254,7 +254,7 @@ void ui_update(const Snapshot &incoming)
   // The list closes on the tap, and so does Assign on Back to a printer. The printer page waits until that printer has been read, so the
   // previous one's job does not flash, and a printer that has not answered is not "Offline" yet.
   int opened = 0;
-  if (!holding && (printers_claim(opened) || assign_claim(opened))) {
+  if (!holding && (printers_claim(opened) || printer_spool_claim(opened))) {
     const char *name = "Printer";
     for (int i = 0; i < latestRoster.count; i++)
       if (latestRoster.printers[i].id == opened && latestRoster.printers[i].name[0])
@@ -283,7 +283,7 @@ void ui_update(const Snapshot &incoming)
   bool due;
   if (inPlace) due = fresh;
   else if (nav_showing(ScreenId::Queue)) due = fresh && !holding;
-  else if (nav_showing(ScreenId::Assign)) due = !holding && (fresh || (s.seq != 0 && s.seq != ui_session.shownSeq));
+  else if (nav_showing(ScreenId::PrinterSpool)) due = !holding && (fresh || (s.seq != 0 && s.seq != ui_session.shownSeq));
   else due = !waitPrinter && s.seq != ui_session.shownSeq && s.seq != 0 && !holding;
   if (due && !holdMessage) {
     // A status redraw can change what a button does, so a finger still down must not land on it.

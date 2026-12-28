@@ -41,7 +41,7 @@ static void card_fire(lv_event_t *e)
     nav_open(ScreenId::Printers);
     panel_show_printers();
   } else if (which == ASSIGN) {
-    nav_open(ScreenId::Assign);
+    nav_open(ScreenId::PrinterSpool);
   } else {
     nav_open(ScreenId::Queue);
     panel_show_queue();

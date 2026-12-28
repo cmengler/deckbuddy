@@ -67,7 +67,7 @@ Live mode reads status and suppresses writes.
 | Folder | What is in it | May use |
 | --- | --- | --- |
 | `src/app/` | Start-up, and which screen is drawn when | everything below |
-| `src/features/` | A folder per screen or flow: home, printers, status, queue, filament, maintenance, setup | `ui`, `bambuddy`, `platform`, and its own folder |
+| `src/features/` | A folder per screen or flow: home, printers, status, queue, printer_spool, maintenance, setup | `ui`, `bambuddy`, `platform`, and its own folder |
 | `src/ui/` | Theme, fonts, components, navigator, buttons, notices | `bambuddy`, and `platform/display.h` |
 | `src/bambuddy/` | Reading Bambuddy, its commands, and the rules for sending one | itself; `platform` only in `*_esp32` files |
 | `src/platform/` | Display, touch, NFC, saved settings | itself |

@@ -116,7 +116,7 @@ struct Snapshot {
   int tasksDue = 0;
   int tasksWarn = 0;
 
-  // Filament: the printer's slots, and which inventory spool Bambuddy has in each.
+  // Printer spools: the printer's slots, and which inventory spool Bambuddy has in each.
   Slot slots[MAX_SLOTS];
   int slotCount = 0;
   Assignment assigned[MAX_SLOTS];

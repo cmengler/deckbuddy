@@ -1,5 +1,5 @@
 // What the Assign spool screen shows, worked out from what was scanned or picked. No LVGL
-// in here, so the unit tests cover it; assign_screen.cpp only draws what this decides.
+// in here, so the unit tests cover it; printer_spool_screen.cpp only draws what this decides.
 #pragma once
 #include "bambuddy/model.h"
 

@@ -9,7 +9,7 @@
 #include "bambuddy/api.h"
 #include "bambuddy/parse.h"
 #include "bambuddy/poller.h"
-#include "features/filament/assign_view.h"
+#include "features/printer_spool/printer_spool_view.h"
 #include "bambuddy/command_rules.h"
 #include "bambuddy/spools.h"
 #include "ui/format.h"
@@ -875,7 +875,7 @@ static void test_assign_and_remove_results_differ()
   TEST_ASSERT_TRUE(o.showRemove && o.removeOn && o.btnEnabled); // to try again
 }
 
-void run_filament_tests()
+void run_printer_spool_tests()
 {
   RUN_TEST(test_spool_command_says_why_it_was_not_sent);
   RUN_TEST(test_status_lists_the_slots);

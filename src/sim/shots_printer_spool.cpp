@@ -1,4 +1,4 @@
-#include "sim/shots_filament.h"
+#include "sim/shots_printer_spool.h"
 
 #include <lvgl.h>
 
@@ -21,7 +21,7 @@ static int spool_in(int ams, int tray)
   return a ? a->spoolId : 0;
 }
 
-bool filament_shots(const std::string &dir, const Roster &printers)
+bool printer_spool_shots(const std::string &dir, const Roster &printers)
 {
   lv_display_t *disp = shotDisplay;
   auto shot = [&](const char *name) {
@@ -38,20 +38,20 @@ bool filament_shots(const std::string &dir, const Roster &printers)
   spin(50);
   tap(disp, SPOOL);
   spin(800); // the inventory
-  if (!shot("filament") || !expect(shows("Assign spool") && shows("SLOT A1") && shows("#12"), "the printer's slots")) return false;
+  if (!shot("printer-spool") || !expect(shows("Assign spool") && shows("SLOT A1") && shows("#12"), "the printer's slots")) return false;
   tap(disp, button(LV_SYMBOL_RIGHT));
-  if (!shot("filament-page-2") || !expect(shows("SLOT A3") && !shows("SLOT A1"), "the second page of slots")) return false;
+  if (!shot("printer-spool-page-2") || !expect(shows("SLOT A3") && !shows("SLOT A1"), "the second page of slots")) return false;
   tap(disp, button(LV_SYMBOL_LEFT));
   if (!expect(!shows("Assign spool"), "Back goes to the printer")) return false;
   tap(disp, SPOOL);
 
   // A slot with a spool: Remove is a hold, and leaves the slot chosen.
   tap(disp, label_target("SLOT A1"));
-  if (!shot("filament-remove")) return false;
+  if (!shot("printer-spool-remove")) return false;
   unsigned before = mockCommands;
   answerAfterMs = 1200;
   hold("Remove", 800);
-  if (!shot("filament-remove-hold")) return false;
+  if (!shot("printer-spool-remove-hold")) return false;
   release();
   if (!expect(mockCommands == before, "a short hold removes nothing")) return false;
   commandsFail = true;
@@ -59,26 +59,26 @@ bool filament_shots(const std::string &dir, const Roster &printers)
   release();
   spin(2200);
   commandsFail = false;
-  if (!shot("filament-remove-failed") || !expect(spool_in(0, 0) == 12, "a failed remove leaves the spool")) return false;
+  if (!shot("printer-spool-remove-failed") || !expect(spool_in(0, 0) == 12, "a failed remove leaves the spool")) return false;
   hold("Remove", 1700);
-  if (!shot("filament-remove-fired")) return false;
+  if (!shot("printer-spool-remove-fired")) return false;
   release();
   tap(disp, label_target("Spool")); // nothing else can be done meanwhile
-  if (!shot("filament-removing") || !expect(shows("Assign spool"), "a remove under way blocks the cards")) return false;
+  if (!shot("printer-spool-removing") || !expect(shows("Assign spool"), "a remove under way blocks the cards")) return false;
   spin(900); // answered, and not read back yet
   if (!expect(notice_says("Spool removed from slot A1") && !find_button(lv_screen_active(), "Remov"), "removed at once")) return false;
   spin(1200);
-  if (!shot("filament-removed") || !expect(!spool_in(0, 0), "removed")) return false;
+  if (!shot("printer-spool-removed") || !expect(!spool_in(0, 0), "removed")) return false;
   answerAfterMs = 500;
   spin(NOTICE_WAIT_MS);
   scan_spool();
   spin(200);
-  if (!shot("filament-assign-spool") || !expect(shows("Assign to slot A1"), "the slot stays for the spool")) return false;
+  if (!shot("printer-spool-assign-spool") || !expect(shows("Assign to slot A1"), "the slot stays for the spool")) return false;
   tap(disp, label_target("Assign to slot A1"));
   spin(200); // answered, and not read back yet
-  if (!shot("filament-assign-toast") || !expect(notice_says("Spool assigned to slot A1") && shows("#3"), "the slot has it at once")) return false;
+  if (!shot("printer-spool-assign-toast") || !expect(notice_says("Spool assigned to slot A1") && shows("#3"), "the slot has it at once")) return false;
   spin(NOTICE_WAIT_MS);
-  if (!shot("filament-assign-done") || !expect(spool_in(0, 0) == 3 && find_button(lv_screen_active(), "Remove"), "assigned to A1")) return false;
+  if (!shot("printer-spool-assign-done") || !expect(spool_in(0, 0) == 3 && find_button(lv_screen_active(), "Remove"), "assigned to A1")) return false;
 
   // Straight out again, then the next spool, which gets a slot of its own.
   hold("Remove", 1700);
@@ -92,14 +92,14 @@ bool filament_shots(const std::string &dir, const Roster &printers)
   spin(NOTICE_WAIT_MS);
   scan_spool();
   spin(200);
-  if (!shot("filament-assign-next") || !expect(shows("Pick a slot"), "the next spool gets a slot of its own")) return false;
+  if (!shot("printer-spool-assign-next") || !expect(shows("Pick a slot"), "the next spool gets a slot of its own")) return false;
   tap(disp, label_target("SLOT A1"));
-  if (!shot("filament-assign-already") || !expect(shows("Already in slot A1"), "that spool is there")) return false;
+  if (!shot("printer-spool-assign-already") || !expect(shows("Already in slot A1"), "that spool is there")) return false;
   tap(disp, button(LV_SYMBOL_RIGHT));
   tap(disp, label_target("SLOT A3"));
   tap(disp, label_target("Assign to slot A3"));
   spin(NOTICE_WAIT_MS);
-  if (!shot("filament-assign-second") || !expect(spool_in(0, 2) == 3 && !spool_in(0, 0), "moved to A3")) return false;
+  if (!shot("printer-spool-assign-second") || !expect(spool_in(0, 2) == 3 && !spool_in(0, 0), "moved to A3")) return false;
 
   // An answer that comes after Back, while the screen is open again, is not about what it shows.
   answerAfterMs = 1500;
@@ -109,7 +109,7 @@ bool filament_shots(const std::string &dir, const Roster &printers)
   tap(disp, SPOOL);
   tap(disp, label_target("SLOT A2"));
   spin(1500);
-  if (!shot("filament-assign-late-answer") || !expect(!notice_says("Spool removed from slot A2"), "a late answer")) return false;
+  if (!shot("printer-spool-assign-late-answer") || !expect(!notice_says("Spool removed from slot A2"), "a late answer")) return false;
   answerAfterMs = 500;
   spin(NOTICE_WAIT_MS);
 
@@ -119,7 +119,7 @@ bool filament_shots(const std::string &dir, const Roster &printers)
   if (!expect(shows("Assign to slot A2"), "a slot chosen before the spool")) return false;
   tap(disp, label_target("X1C"));
   tap(disp, label_target("Printer 2"));
-  if (!shot("filament-assign-other-printer") || !expect(shows("Pick a slot") && cur.printerId == 2, "another printer clears the slot")) return false;
+  if (!shot("printer-spool-assign-other-printer") || !expect(shows("Pick a slot") && cur.printerId == 2, "another printer clears the slot")) return false;
   tap(disp, button(LV_SYMBOL_LEFT));
   spin(200);
   if (!expect(cur.printerId == 1 && !shows("Assign spool"), "Back goes to the first printer")) return false;
@@ -130,7 +130,7 @@ bool filament_shots(const std::string &dir, const Roster &printers)
   cur.printerId = 2;
   cur.seq = nextSeq();
   spin(50);
-  if (!shot("filament-reading") || !expect(shows("Reading slots..."), "another printer's slots")) return false;
+  if (!shot("printer-spool-reading") || !expect(shows("Reading slots..."), "another printer's slots")) return false;
   cur = known;
   cur.assignedKnown = false;
   cur.assignedCount = 0;
@@ -141,17 +141,17 @@ bool filament_shots(const std::string &dir, const Roster &printers)
   cur.assignedKnown = true;
   cur.seq = nextSeq();
   spin(50);
-  if (!shot("filament-none")) return false;
+  if (!shot("printer-spool-none")) return false;
   tap(disp, button(LV_SYMBOL_LEFT));
 
   cur = scenario_named("slots-many");
   cur.seq = nextSeq();
   spin(50);
   tap(disp, SPOOL);
-  if (!shot("filament-many")) return false;
+  if (!shot("printer-spool-many")) return false;
   tap(disp, button(LV_SYMBOL_RIGHT));
   tap(disp, button(LV_SYMBOL_RIGHT));
-  if (!shot("filament-many-3")) return false;
+  if (!shot("printer-spool-many-3")) return false;
   virtualMs += 61000; // left alone
   spin(50);
   return expect(!shows("Assign spool"), "closes by itself");

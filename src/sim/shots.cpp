@@ -24,7 +24,7 @@
 #include "sim/screen.h"
 #include "sim/finger.h"
 #include "sim/shots_queue.h"
-#include "sim/shots_filament.h"
+#include "sim/shots_printer_spool.h"
 
 uint32_t nextSeq()
 {
@@ -203,84 +203,84 @@ int run_shots(const std::string &dir)
   ui_redraw_soon();
   tap(disp, label_target("Assign"));
   spin(800); // the inventory list the spool lookup waits for
-  if (!save(dir, "assign-nothing")) return 1;
+  if (!save(dir, "printer-spool-nothing")) return 1;
   // Everything by tapping: the printer, then a spool, narrowed down.
   tap(disp, label_target("Printer"));
-  if (!save(dir, "assign-pick-printer")) return 1;
+  if (!save(dir, "printer-spool-pick-printer")) return 1;
   tap(disp, button(LV_SYMBOL_DOWN));
-  if (!save(dir, "assign-pick-printer-2")) return 1;
+  if (!save(dir, "printer-spool-pick-printer-2")) return 1;
   tap(disp, button(LV_SYMBOL_UP));
   tap(disp, label_target("X1C"));
   spin(200);
-  if (!save(dir, "assign-printer")) return 1;
+  if (!save(dir, "printer-spool-printer")) return 1;
   tap(disp, label_target("Spool"));
-  if (!save(dir, "assign-pick-spool")) return 1;
+  if (!save(dir, "printer-spool-pick-spool")) return 1;
   tap(disp, label_target("MATERIAL"));
-  if (!save(dir, "assign-pick-material")) return 1;
+  if (!save(dir, "printer-spool-pick-material")) return 1;
   tap(disp, label_target("PLA"));
   tap(disp, label_target("COLOUR"));
-  if (!save(dir, "assign-pick-colour")) return 1;
+  if (!save(dir, "printer-spool-pick-colour")) return 1;
   tap(disp, label_target("Blue"));
-  if (!save(dir, "assign-pick-filtered")) return 1;
+  if (!save(dir, "printer-spool-pick-filtered")) return 1;
   // By number instead. Back forgets what was typed; the X brings the two filters back.
   const lv_point_t keypad = {448, 28};
   tap(disp, keypad);
-  if (!save(dir, "assign-number")) return 1;
+  if (!save(dir, "printer-spool-number")) return 1;
   tap(disp, label_target("0")); // no number starts with it
   tap(disp, label_target("9"));
   tap(disp, label_target("9"));
-  if (!save(dir, "assign-number-none")) return 1;
+  if (!save(dir, "printer-spool-number-none")) return 1;
   tap(disp, button(LV_SYMBOL_LEFT));
-  if (!save(dir, "assign-number-back")) return 1;
+  if (!save(dir, "printer-spool-number-back")) return 1;
   tap(disp, keypad);
   tap(disp, label_target("5"));
-  if (!save(dir, "assign-number-partial")) return 1;
+  if (!save(dir, "printer-spool-number-partial")) return 1;
   tap(disp, label_target("1"));
-  if (!save(dir, "assign-number-exact")) return 1;
+  if (!save(dir, "printer-spool-number-exact")) return 1;
   tap(disp, label_target("Clear"));
   tap(disp, label_target("1"));
   tap(disp, {108, 240}); // Show
-  if (!save(dir, "assign-number-list")) return 1;
+  if (!save(dir, "printer-spool-number-list")) return 1;
   tap(disp, label_target("SPOOL NUMBER"));
-  if (!save(dir, "assign-number-edit")) return 1;
+  if (!save(dir, "printer-spool-number-edit")) return 1;
   tap(disp, button(LV_SYMBOL_LEFT));
   tap(disp, keypad); // the X is in the same place
-  if (!save(dir, "assign-number-cleared")) return 1;
+  if (!save(dir, "printer-spool-number-cleared")) return 1;
   tap(disp, {200, 80}); // the first row
-  if (!save(dir, "assign-both")) return 1;
+  if (!save(dir, "printer-spool-both")) return 1;
   tap(disp, label_target("SLOT 1")); // it has a spool, which can be taken out here too
-  if (!save(dir, "assign-slot-with-spool")) return 1;
+  if (!save(dir, "printer-spool-slot-with-spool")) return 1;
   tap(disp, button(LV_SYMBOL_RIGHT));
   tap(disp, label_target("SLOT 3"));
-  if (!save(dir, "assign-slot")) return 1;
+  if (!save(dir, "printer-spool-slot")) return 1;
   tap(disp, label_target("Assign to slot 3"));
   spin(600);
-  if (!save(dir, "assign-toast") || !expect(notice_says("Spool assigned to slot 3"), "the band says it")) return 1;
+  if (!save(dir, "printer-spool-toast") || !expect(notice_says("Spool assigned to slot 3"), "the band says it")) return 1;
   spin(NOTICE_WAIT_MS);
-  if (!save(dir, "assign-assigned") || !expect(find_button(lv_screen_active(), "Remove"), "it can be taken out at once")) return 1;
+  if (!save(dir, "printer-spool-assigned") || !expect(find_button(lv_screen_active(), "Remove"), "it can be taken out at once")) return 1;
   tap(disp, button(LV_SYMBOL_RIGHT));
-  if (!save(dir, "assign-page-3")) return 1;
+  if (!save(dir, "printer-spool-page-3")) return 1;
   // A tag read while a list is up fills its card and closes the list.
   tap(disp, label_target("Spool"));
   scan_spool();
   spin(200);
-  if (!save(dir, "assign-scanned") || !expect(shows("Pick a slot"), "the next spool gets a slot of its own")) return 1;
+  if (!save(dir, "printer-spool-scanned") || !expect(shows("Pick a slot"), "the next spool gets a slot of its own")) return 1;
   tap(disp, button(LV_SYMBOL_LEFT));
   // The board without a reader, a spool chosen first, and a list that didn't come.
   simNfc = false;
   tap(disp, label_target("Assign"));
   spin(800);
-  if (!save(dir, "assign-no-reader")) return 1;
+  if (!save(dir, "printer-spool-no-reader")) return 1;
   tap(disp, label_target("Spool"));
   tap(disp, {200, 80});
-  if (!save(dir, "assign-spool")) return 1;
+  if (!save(dir, "printer-spool-spool")) return 1;
   tap(disp, button(LV_SYMBOL_LEFT));
   spoolsFail = true;
   tap(disp, label_target("Assign"));
   spin(800);
   tap(disp, label_target("Spool"));
   spin(800);
-  if (!save(dir, "assign-pick-failed")) return 1;
+  if (!save(dir, "printer-spool-pick-failed")) return 1;
   spoolsFail = false;
   simNfc = true;
   tap(disp, button(LV_SYMBOL_LEFT));
@@ -475,7 +475,7 @@ int run_shots(const std::string &dir)
     tap(disp, button(LV_SYMBOL_LEFT));
   }
 
-  if (!filament_shots(dir, assignRoster) || !crossed_answers()) return 1;
+  if (!printer_spool_shots(dir, assignRoster) || !crossed_answers()) return 1;
   ui_set_roster(one);
 
   // Pressed buttons: a tap, and a hold part of the way, all the way, and answered.
@@ -726,13 +726,13 @@ int run_shots(const std::string &dir)
   tap(disp, SPOOL);
   moreMaterials = true;
   tap(disp, label_target("SLOT A2"));
-  if (!save(dir, "assign-one-page")) return 1;
+  if (!save(dir, "printer-spool-one-page")) return 1;
   tap(disp, label_target("Spool"));
   spin(1000);
   tap(disp, label_target("MATERIAL"));
-  if (!save(dir, "assign-pick-material-many")) return 1;
+  if (!save(dir, "printer-spool-pick-material-many")) return 1;
   tap(disp, button(LV_SYMBOL_DOWN));
-  if (!save(dir, "assign-pick-material-many-2")) return 1;
+  if (!save(dir, "printer-spool-pick-material-many-2")) return 1;
 
   if (!checks_write(dir + "/checks.txt")) return 1;
   printf("%d problems found by the checks, see %s/checks.txt\n", checks_problems(), dir.c_str());

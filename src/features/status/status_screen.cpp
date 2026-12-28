@@ -152,7 +152,7 @@ void status_create(void (*left)(lv_obj_t *header), void (*right)(lv_obj_t *heade
   lv_obj_set_flex_flow(body, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_style_pad_row(body, print_px(6), 0);
   // The printing cards are made when that layout is shown, and removed again when it is
-  // not: the filament and maintenance screens need the memory, and both stay up with this one.
+  // not: the printer spool and maintenance screens need the memory, and both stay up with this one.
 
   btnRow = ui_plain(mainBox); // placed when it is drawn
   lv_obj_set_flex_flow(btnRow, LV_FLEX_FLOW_ROW);
