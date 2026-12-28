@@ -6,12 +6,15 @@
 #include "features/printers/printers_screen.h"
 #include "features/queue/job_edit_screen.h"
 #include "features/queue/queue_screen.h"
+#include "features/settings/settings_screen.h"
 #include "features/status/panel_screen.h"
 #include "features/status/status_screen.h"
 #include "bambuddy/api.h"
 #include "bambuddy/command_rules.h"
+#include "bambuddy/fleet_watch.h"
 #include "bambuddy/printer_state.h"
 #include "platform/display.h"
+#include "platform/screen_prefs.h"
 #include "ui/backlight.h"
 #include "ui/command.h"
 #include "ui/message_screen.h"
@@ -27,12 +30,12 @@
 
 static const uint32_t PRESS_FREEZE_MS = 5000; // a finger this long is not mid-hold any more
 static const uint32_t PENDING_NOTICE_MS = 12000; // longer than any request can take
-static const uint32_t DIM_AFTER_MS = 60000;
 static const int NOTICE_H = 40; // units
 
 static uint32_t shownToast = 0, pressedSince = 0;
 static PanelView panelView = PanelView::Offline;
 static Roster latestRoster;
+static FleetWatch fleetWatch;
 static bool bootDecided = false;
 static uint32_t shownRoster = UINT32_MAX;
 static int waitPrinter = 0; // the list has closed and this printer's first status has not arrived
@@ -67,6 +70,7 @@ void ui_begin()
   nav_add(ScreenId::Home, home_screen);
   nav_add(ScreenId::Queue, queue_screen);
   nav_add(ScreenId::PrinterSpool, printer_spool_screen);
+  nav_add(ScreenId::Settings, settings_screen);
   status_create(printers_create, [](lv_obj_t *header) {
     printer_spool_create(header);
     tasks_create(header);
@@ -75,6 +79,8 @@ void ui_begin()
   // The notice: a band over the whole header, above everything. It covers the header on
   // purpose and entirely, the part of the screen that can best be missed for a moment.
   ui_notice_build(px(NOTICE_H), px(TARGET - NOTICE_H));
+
+  ui_backlight_begin();
 
 #ifndef PANEL_STATUS_CYCLE
   nav_open(ScreenId::Home);
@@ -153,15 +159,17 @@ static bool wants_someone()
   }
 }
 
-// Home, the printer list, the queue and Assign: about the whole fleet, not the printer on screen.
+// Home, the printer list, the queue, Assign and Settings: about the whole fleet or the panel, not the printer on screen.
 static bool shows_fleet()
 {
   const ScreenId id = nav_current();
-  return id == ScreenId::Home || id == ScreenId::Printers || id == ScreenId::Queue || id == ScreenId::PrinterSpool;
+  return id == ScreenId::Home || id == ScreenId::Printers || id == ScreenId::Queue || id == ScreenId::PrinterSpool ||
+         id == ScreenId::Settings;
 }
 
 void ui_set_roster(const Roster &r)
 {
+  if (r.seq != latestRoster.seq && fleet_needs_someone(fleetWatch, r) && screenPrefs.wake) ui_touched();
   latestRoster = r;
   printers_set(r);
   if (shows_fleet() && r.seq != shownRoster) ui_redraw_soon();
@@ -187,8 +195,8 @@ void ui_update(const Snapshot &incoming)
   else if (!pressedSince) pressedSince = millis();
   bool holding = pressed && millis() - pressedSince < PRESS_FREEZE_MS;
 
-  // Not on Home: the hold there doesn't act on the printer.
-  if (holding && !nav_showing(ScreenId::Home) && (s.reachable != ui_session.rendered.reachable || s.httpCode != ui_session.rendered.httpCode || strcmp(s.state, ui_session.rendered.state) ||
+  // Not on Settings: the hold there doesn't act on the printer.
+  if (holding && !nav_showing(ScreenId::Settings) && (s.reachable != ui_session.rendered.reachable || s.httpCode != ui_session.rendered.httpCode || strcmp(s.state, ui_session.rendered.state) ||
                   s.runningId != ui_session.rendered.runningId || s.fileIdentity != ui_session.rendered.fileIdentity ||
                   s.currentArchive != ui_session.rendered.currentArchive || s.nextId != ui_session.rendered.nextId ||
                   s.runId != ui_session.rendered.runId || s.archiveId != ui_session.rendered.archiveId)) {
@@ -278,8 +286,8 @@ void ui_update(const Snapshot &incoming)
   bool bootMessage = ui_message_showing() && !latestRoster.attempted;
   bool holdMessage = ui_message_showing() && (bootMessage || waitPrinter);
   const bool fresh = ui_session.shownSeq == UINT32_MAX || latestRoster.seq != shownRoster;
-  // Home and the list redraw in place, so they do it under a finger too.
-  const bool inPlace = nav_showing(ScreenId::Home) || nav_showing(ScreenId::Printers);
+  // Home, the list and Settings redraw in place, so they do it under a finger too.
+  const bool inPlace = nav_showing(ScreenId::Home) || nav_showing(ScreenId::Printers) || nav_showing(ScreenId::Settings);
   bool due;
   if (inPlace) due = fresh;
   else if (nav_showing(ScreenId::Queue)) due = fresh && !holding;
@@ -305,9 +313,13 @@ void ui_update(const Snapshot &incoming)
 
   if (s.seq != 0 && !waitPrinter) update_led(s);
 
-  // Bright while someone is at the panel or should come to it; dimmed otherwise.
+  // Bright while someone is at the panel or should come to it; dimmed, then off, otherwise. What a
+  // printer wants doesn't count when Settings says not to wake for it.
   if (pressed) ui_touched();
-  bool rest = shows_fleet() || (s.seq != 0 && status_showing() && !wants_someone() && !lost && !ui_session.pend.active);
-  uint32_t idle = ui_idle_ms();
-  ui_set_dimmed(rest && idle > DIM_AFTER_MS);
+  bool rest = shows_fleet() || (s.seq != 0 && status_showing() && !ui_session.pend.active &&
+                                  (!screenPrefs.wake || (!wants_someone() && !lost)));
+  Light light = Light::Bright;
+  if (ui_session.sleepAsked) light = Light::Off;
+  else if (rest) light = screen_light(screenPrefs, ui_idle_ms());
+  ui_set_light(light);
 }

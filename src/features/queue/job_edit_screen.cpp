@@ -12,6 +12,7 @@
 #include "ui/components/button.h"
 #include "ui/components/card.h"
 #include "ui/components/header.h"
+#include "ui/components/switch.h"
 #include "ui/components/icon_button.h"
 #include "ui/components/icon_ring.h"
 #include "ui/components/pager.h"
@@ -74,16 +75,6 @@ static void upright(lv_obj_t *o, int gap) // stacks its parts in its middle
   lv_obj_set_flex_flow(o, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(o, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   lv_obj_set_style_pad_row(o, print_px(gap), 0);
-}
-
-static void make_switch(lv_obj_t *parent, bool on)
-{
-  lv_obj_t *track = part(parent, 0, 0, 44, 24);
-  paint(track, on ? C_ACCENT : C_PRINT_TRACK, 0, 12);
-  lv_obj_set_style_border_width(track, 0, 0);
-  lv_obj_t *knob = part(track, on ? 23 : 3, 3, 18, 18);
-  paint(knob, on ? C_PRINT_BG : C_PRINT_DIM, 0, 9);
-  lv_obj_set_style_border_width(knob, 0, 0);
 }
 
 // A row with a switch at its end. The whole row is the target.

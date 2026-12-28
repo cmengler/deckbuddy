@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <lvgl.h>
 #include "bambuddy/model.h"
+#include "ui/backlight.h"
 
 // A command Bambuddy has and hasn't answered, or has answered and hasn't been read again.
 struct UiPending {
@@ -25,7 +26,8 @@ struct UiSession {
   lv_obj_t *lblNotice = nullptr;
   uint32_t noticeUntil = 0;          // 0: none; a command's result otherwise
   bool lostShown = false;            // the band is saying Bambuddy doesn't answer
-  bool dimmed = false;
+  Light light = Light::Bright;
+  bool sleepAsked = false;           // off by hand, whatever the times say, until something wakes it
   uint32_t activeAt = 0;
 };
 

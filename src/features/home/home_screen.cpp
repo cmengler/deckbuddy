@@ -6,11 +6,9 @@
 #include "ui/parts.h"
 #include "bambuddy/service.h"
 #include "features/home/home_text.h"
-#include "ui/button_kind.h"
 #include "ui/components/header.h"
 #include "ui/components/icon_ring.h"
 #include "ui/backlight.h"
-#include "ui/button.h"
 #include "ui/command.h"
 #include "ui/metrics.h"
 #include "ui/theme.h"
@@ -24,11 +22,10 @@ static const int CARD_W = (INNER_W - GAP) / 2, CARD_H = (BODY_H - GAP) / 2; // t
 static const int CIRCLE = 56;
 static const int LINK_W = 120; // kept free at the right for the connection
 static const int LINK_Y = 16;
-enum { PRINTERS, ASSIGN, QUEUE, RESET, CARDS };
+enum { PRINTERS, ASSIGN, QUEUE, SETTINGS, CARDS };
 
 static lv_obj_t *box, *lblTitle, *lblFleet, *dot, *lblLink;
-static lv_obj_t *lblHint[CARDS], *hintIcon;
-static UiButton btnReset;
+static lv_obj_t *lblHint[CARDS];
 static char lastLink[20] = "";
 static uint32_t lastLinkColor = 0;
 static bool lastKnown = false;
@@ -44,31 +41,13 @@ static void card_fire(lv_event_t *e)
     panel_show_printers();
   } else if (which == ASSIGN) {
     nav_open(ScreenId::PrinterSpool);
+  } else if (which == SETTINGS) {
+    nav_open(ScreenId::Settings);
   } else {
     nav_open(ScreenId::Queue);
     panel_show_queue();
   }
   ui_redraw_soon();
-}
-
-// It restarts the panel into its settings, and erases nothing.
-static void reset_fire(UiButton &b)
-{
-  ui_button_empty(b);
-  ui_open_settings();
-}
-
-// The whole card is the button. Its words are the card's own, so the button's label stays away.
-static lv_obj_t *build_reset(int x, int y)
-{
-  btnReset = UiButton();
-  ui_button_create(btnReset, box, reset_fire);
-  place_button(btnReset, x, y, CARD_W, CARD_H);
-  ui_button_set(btnReset, "", Kind::Quiet, true);
-  lv_obj_add_flag(btnReset.label, LV_OBJ_FLAG_HIDDEN);
-  lv_obj_set_style_radius(btnReset.fill, print_px(CARD_R - BORDER), 0);
-  lv_obj_set_style_bg_color(btnReset.fill, lv_color_hex(C_CARET_OFF), 0);
-  return btnReset.btn;
 }
 
 static void build_card(int i)
@@ -79,18 +58,13 @@ static void build_card(int i)
   } looks[CARDS] = {{"Printers", "Status, controls", {&icon_print, C_INFO_BG, C_ACCENT, C_ACCENT}},
                     {"Assign", "Spool to slot", {&icon_nfc, C_ACCENT_BG, C_ACCENT_LINE, C_ACCENT}},
                     {"Queue", "", {&icon_queue, C_WARM_BG, C_WARM_LINE, C_PRINT_PAUSE_TEXT}},
-                    {"Reset Device", "Hold for settings", {&icon_restart, C_PRINT_QUEUE, C_CARET_OFF, C_PRINT_QUIET_TEXT}}};
+                    {"Settings", "Screen, reset", {&icon_settings, C_PRINT_QUEUE, C_CARET_OFF, C_PRINT_QUIET_TEXT}}};
   const auto &look = looks[i];
   const int x = PAD + i % 2 * (CARD_W + GAP), y = TOP + i / 2 * (CARD_H + GAP);
-  lv_obj_t *o = i == RESET ? build_reset(x, y) : part(box, x, y, CARD_W, CARD_H);
+  lv_obj_t *o = part(box, x, y, CARD_W, CARD_H);
   paint(o, C_PRINT_CARD, C_PRINT_LINE, CARD_R);
-  if (i == RESET) { // the padding is inside, so the hold fills the card from its edge
-    o = ui_plain(o);
-    lv_obj_set_size(o, lv_pct(100), lv_pct(100));
-  } else {
-    lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_event_cb(o, card_fire, LV_EVENT_CLICKED, (void *)(intptr_t)i);
-  }
+  lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_event_cb(o, card_fire, LV_EVENT_CLICKED, (void *)(intptr_t)i);
   lv_obj_set_style_pad_hor(o, print_px(12), 0);
   in_a_row(o, 12);
 
@@ -98,18 +72,7 @@ static void build_card(int i)
 
   lv_obj_t *names = column(o, 2);
   text(names, Text::Title, C_TEXT, look.name, true);
-  lv_obj_t *hint = names;
-  if (i == RESET) {
-    hint = ui_plain(names);
-    lv_obj_set_size(hint, lv_pct(100), LV_SIZE_CONTENT);
-    in_a_row(hint, 4);
-    hintIcon = ui_icon(hint, &icon_hold_sm, C_PRINT_DIM);
-  }
-  lblHint[i] = text(hint, Text::Hint, C_PRINT_DIM, look.hint, i != RESET);
-  if (i == RESET) { // the hint is too dim to read over the fill
-    btnReset.lit[0] = lblHint[i];
-    btnReset.lit[1] = hintIcon;
-  }
+  lblHint[i] = text(names, Text::Hint, C_PRINT_DIM, look.hint, true);
 }
 
 static void build()

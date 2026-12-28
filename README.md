@@ -21,14 +21,14 @@ Deckbuddy is a 480×272 touch panel for your 3D printers. It connects to your
 the queue, and a few actions you want while standing at the machine.
 
 <p align="center">
-  <img src="assets/home.png" alt="The Home screen: the server's name and connection, and cards for Printers, Assign, Queue and Reset Device" width="480">
+  <img src="assets/home.png" alt="The Home screen: the server's name and connection, and cards for Printers, Assign, Queue and Settings" width="480">
 </p>
 
 The firmware currently builds for the Guition JC4827W543 (ESP32-S3, 4.3″ 480×272). Capacitive
 (`jc4827w543c`) and resistive (`jc4827w543r`) boards share the display. The resistive board
 also has a PN532 NFC reader, used on the Assign screen.
 
-The screens start on Home: Bambuddy link, fleet counts, Printers, Assign, Queue and Reset Device. The
+The screens start on Home: Bambuddy link, fleet counts, Printers, Assign, Queue and Settings. The
 spool on a printer's screen opens Assign for that printer: its slots and the spool in each. Tap one to
 assign, change or remove its spool, as many as you like in a row. Board pins and drivers are in
 [boards/README.md](boards/README.md).
@@ -40,7 +40,10 @@ Bambuddy.
 The top of Home names the server the panel is connected to, Bambuddy or Printbuddy. The name comes from
 the server's `manifest.json`.
 
-Hold Reset Device on Home to restart the panel into its settings. It erases nothing.
+Settings sets when the screen dims (after a minute, as it comes) and when it turns off (after five),
+and whether it lights up when a printer pauses, fails or finishes. Each can be switched off. A touch
+wakes a screen that is off and does nothing else. Screen off now turns it off at once. Hold Reset device
+to restart the panel into its WiFi and server setup. It erases nothing.
 
 ## Build and flash
 
@@ -84,7 +87,7 @@ Live mode reads status and suppresses writes.
 | Folder | What is in it | May use |
 | --- | --- | --- |
 | `src/app/` | Start-up, and which screen is drawn when | everything below |
-| `src/features/` | A folder per screen or flow: home, printers, status, queue, printer_spool, maintenance, setup | `ui`, `bambuddy`, `platform`, and its own folder |
+| `src/features/` | A folder per screen or flow: home, printers, status, queue, printer_spool, maintenance, settings, setup | `ui`, `bambuddy`, `platform`, and its own folder |
 | `src/ui/` | Theme, fonts, components, navigator, buttons, notices | `bambuddy`, and `platform/display.h` |
 | `src/bambuddy/` | Reading Bambuddy, its commands, and the rules for sending one | itself; `platform` only in `*_esp32` files |
 | `src/platform/` | Display, touch, NFC, saved settings | itself |
