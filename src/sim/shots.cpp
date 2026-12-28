@@ -16,6 +16,7 @@
 #include "ui/message_screen.h"
 #include "ui/panel.h"
 #include "features/maintenance/maintenance_text.h"
+#include "platform/screen_prefs.h"
 #include "ui/command.h"
 #include "ui/navigator.h"
 #include "bambuddy/response_json.h"
@@ -58,6 +59,113 @@ bool expect(bool ok, const char *what)
 {
   if (!ok) fprintf(stderr, "check failed: %s\n", what);
   return ok;
+}
+
+// The light going down and off by itself, what wakes it, and what the touch that does so must not do.
+static bool sleep_shots(const std::string &dir)
+{
+  auto wait = [](uint32_t s) {
+    virtualMs += s * 1000;
+    spin(100);
+  };
+  const ScreenPrefs usual = screenPrefs;
+  Roster fleet;
+  fleet.attempted = fleet.known = true;
+  fleet.count = fleet.connected = fleet.printing = 2;
+  for (int i = 0; i < fleet.count; i++) {
+    fleet.printers[i].id = i + 1;
+    snprintf(fleet.printers[i].name, sizeof(fleet.printers[i].name), "Printer %d", i + 1);
+    fleet.printers[i].pill = PrinterPill::Printing;
+  }
+  auto becomes = [&](PrinterPill pill) {
+    fleet.printers[1].pill = pill;
+    fleet.seq = nextSeq();
+    ui_set_roster(fleet);
+    spin(50);
+  };
+
+  // A printer's page: the finger that wakes it stays down over Stop for longer than a hold takes.
+  const lv_point_t stop = button("Stop");
+  tap(shotDisplay, {screenW / 2, 20});
+  wait(61);
+  if (!expect(backlight == 35, "the screen didn't dim after a minute")) return false;
+  wait(240);
+  if (!expect(backlight == 0, "the screen didn't turn off after five minutes")) return false;
+  lv_refr_now(shotDisplay);
+  if (!save(dir, "screen-off")) return false;
+  const unsigned sent = mockCommands;
+  press(shotDisplay, stop.x, stop.y, 2500);
+  if (!expect(backlight == 100, "a touch didn't wake the screen")) return false;
+  release();
+  if (!expect(mockCommands == sent, "the touch that woke the screen sent a command")) return false;
+  lv_refr_now(shotDisplay);
+  if (!save(dir, "screen-off-woken")) return false;
+
+  // Home: the same with a card, which acts on release; the next tap works.
+  nav_open(ScreenId::Home);
+  becomes(PrinterPill::Printing);
+  wait(301);
+  const lv_point_t card = label_target("Printers");
+  press(shotDisplay, card.x, card.y, 400);
+  release();
+  if (!expect(backlight == 100 && nav_showing(ScreenId::Home), "the touch that woke Home opened a card")) return false;
+
+  // What a printer wants wakes it once; what it already wanted doesn't.
+  for (PrinterPill pill : {PrinterPill::Error, PrinterPill::Paused, PrinterPill::Idle}) {
+    becomes(PrinterPill::Printing);
+    wait(301);
+    if (!expect(backlight == 0, "Home didn't turn off")) return false;
+    becomes(pill);
+    if (!expect(backlight == 100, "a printer that needs someone didn't wake the screen")) return false;
+    wait(301);
+    becomes(pill);
+    if (!expect(backlight == 0, "the same need woke the screen twice")) return false;
+  }
+  becomes(PrinterPill::Printing);
+  screenPrefs.wake = false;
+  becomes(PrinterPill::Error);
+  if (!expect(backlight == 0, "a printer woke the screen with that switched off")) return false;
+  screenPrefs = usual;
+
+  // Bright until it goes off with dimming off, and always bright with both off.
+  tap(shotDisplay, {screenW / 2, 20});
+  screenPrefs.dim = false;
+  wait(299);
+  if (!expect(backlight == 100, "the screen dimmed with dimming off")) return false;
+  wait(2);
+  if (!expect(backlight == 0, "the screen didn't turn off with dimming off")) return false;
+  tap(shotDisplay, {screenW / 2, 20});
+  screenPrefs.off = false;
+  wait(7200);
+  if (!expect(backlight == 100, "the screen went dark with both switched off")) return false;
+  screenPrefs = usual;
+  tap(shotDisplay, {screenW / 2, 20});
+
+  // Off by hand, and it stays so.
+  tap(shotDisplay, label_target("Settings"));
+  tap(shotDisplay, button("Screen off now"));
+  wait(5);
+  if (!expect(backlight == 0, "Screen off now didn't turn the screen off")) return false;
+  tap(shotDisplay, button("Screen off now")); // wakes it, and doesn't press it again
+  if (!expect(backlight == 100 && nav_showing(ScreenId::Settings), "the screen didn't wake after Screen off now")) return false;
+  tap(shotDisplay, button(LV_SYMBOL_LEFT));
+  if (!expect(nav_showing(ScreenId::Home), "Back on Settings doesn't go Home")) return false;
+
+  // A printer's page that wants someone stays bright, unless printers don't wake the screen.
+  nav_open(ScreenId::Status);
+  cur = scenario_named("verdict");
+  cur.seq = nextSeq();
+  wait(301);
+  if (!expect(backlight == 100, "a finished print didn't keep its page bright")) return false;
+  screenPrefs.wake = false;
+  spin(50);
+  if (!expect(backlight == 0, "a finished print kept the page bright with waking off")) return false;
+  screenPrefs = usual;
+  cur = scenarios[0].make();
+  cur.seq = nextSeq();
+  spin(50);
+  tap(shotDisplay, {screenW / 2, 20});
+  return true;
 }
 
 int run_shots(const std::string &dir)
@@ -138,46 +246,82 @@ int run_shots(const std::string &dir)
   ui_set_roster(homeRoster);
   spin(50);
 
-  // Reset Device: a tap or a short hold does nothing, a whole one asks for the settings. Also with
+  // Settings: its switches and times, each saved as it is changed.
+  tap(disp, label_target("Settings"));
+  if (!save(dir, "settings")) return 1;
+  if (!expect(screenPrefs.dim && screenPrefs.off && screenPrefs.wake, "the screen settings don't start on")) return 1;
+  const int switchX = 436, shorterX = 273, longerX = 377, rowY[] = {78, 131, 184}; // the middle of each row's parts
+  tap(disp, {switchX, rowY[0]});
+  if (!save(dir, "settings-dim-off")) return 1;
+  if (!expect(!screenPrefs.dim && screenPrefs.off && prefsSaved == 1, "the dimming switch did not switch only that, and save it")) return 1;
+  tap(disp, {switchX, rowY[1]});
+  tap(disp, {switchX, rowY[2]});
+  if (!save(dir, "settings-all-off")) return 1;
+  if (!expect(!screenPrefs.off && !screenPrefs.wake && prefsSaved == 3, "a switch did nothing")) return 1;
+  for (int y : rowY) tap(disp, {switchX, y});
+  for (int i = 0; i < 5; i++) {
+    tap(disp, {longerX, rowY[0]});
+    tap(disp, {longerX, rowY[1]});
+  }
+  if (!save(dir, "settings-longest")) return 1;
+  if (!expect(screenPrefs.dimAfter == 180 && screenPrefs.offAfter == 1800, "the longest times are not 3 and 30 minutes")) return 1;
+  if (!expect(prefsSaved == 11, "a time that didn't change was saved again")) return 1;
+  for (int i = 0; i < 5; i++) {
+    tap(disp, {shorterX, rowY[0]});
+    tap(disp, {shorterX, rowY[1]});
+  }
+  if (!save(dir, "settings-shortest")) return 1;
+  if (!expect(screenPrefs.dimAfter == 30 && screenPrefs.offAfter == 300, "the shortest times are not 30 seconds and 5 minutes")) return 1;
+  tap(disp, {longerX, rowY[0]});
+
+  // Reset device: a tap or a short hold does nothing, a whole one asks for the setup. Also with
   // no printers, and when Bambuddy doesn't answer, whatever changes under the finger.
   auto hold_reset = [&](int ms) {
-    lv_point_t at = label_target("Reset Device");
+    lv_point_t at = button("Reset device");
     press(disp, at.x, at.y, ms);
   };
-  tap(disp, label_target("Reset Device"));
+  auto open_settings = [&]() {
+    nav_open(ScreenId::Settings);
+    spin(50);
+  };
+  tap(disp, button("Reset device"));
   hold_reset(800);
-  if (!save(dir, "home-reset-hold")) return 1;
+  if (!save(dir, "settings-reset-hold")) return 1;
   release();
   lv_refr_now(disp);
-  if (!save(dir, "home-reset-let-go")) return 1;
-  if (!expect(settingsAsked == 0 && nav_showing(ScreenId::Home), "a tap or a short hold on Reset Device did something")) return 1;
+  if (!save(dir, "settings-reset-let-go")) return 1;
+  if (!expect(settingsAsked == 0 && nav_showing(ScreenId::Settings), "a tap or a short hold on Reset device did something")) return 1;
   hold_reset(1700);
-  if (!save(dir, "home-reset-fired")) return 1;
+  if (!save(dir, "settings-reset-fired")) return 1;
   release();
-  if (!expect(settingsAsked == 1, "holding Reset Device didn't ask for the settings")) return 1;
+  if (!expect(settingsAsked == 1, "holding Reset device didn't ask for the setup")) return 1;
   Roster none = homeRoster;
   none.count = none.connected = none.printing = 0;
   none.seq = nextSeq();
   ui_set_roster(none);
-  spin(50);
+  open_settings();
   hold_reset(1700);
   release();
-  if (!expect(settingsAsked == 2, "Reset Device doesn't work without printers")) return 1;
+  if (!expect(settingsAsked == 2, "Reset device doesn't work without printers")) return 1;
   none.known = false;
   none.seq = nextSeq();
   ui_set_roster(none);
   queueStore.info.state = QueueState::Failed;
   queueStore.info.seq++;
-  spin(50);
-  lv_refr_now(disp);
-  if (!save(dir, "home-unreachable")) return 1;
+  open_settings();
   hold_reset(500);
   cur.httpCode = -1;
   cur.reachable = false;
   cur.seq++;
+  none.seq = nextSeq();
+  ui_set_roster(none);
   press(disp, fingerX, fingerY, 1200);
   release();
-  if (!expect(settingsAsked == 3, "Reset Device doesn't work when Bambuddy stops answering")) return 1;
+  if (!expect(settingsAsked == 3, "Reset device doesn't work when Bambuddy stops answering")) return 1;
+  nav_open(ScreenId::Home);
+  spin(50);
+  lv_refr_now(disp);
+  if (!save(dir, "home-unreachable")) return 1;
   cur = scenarios[0].make();
   cur.seq = 5;
   homeRoster.seq = nextSeq();
@@ -547,14 +691,18 @@ int run_shots(const std::string &dir)
   cur = scenarios[0].make();
   cur.seq = nextSeq();
   spin(50);
-  restAfterMs = 300;
-  spin(600);
+  virtualMs += 61000;
+  spin(100);
   lv_refr_now(disp);
+  if (!expect(backlight == 35, "the panel didn't dim")) return 1;
   if (!save(dir, "dimmed")) return 1;
+  const unsigned sentDimmed = mockCommands;
   at = button("Pause");
   tap(disp, at); // only brightens: nothing is sent
   if (!save(dir, "dimmed-woken")) return 1;
-  restAfterMs = 0;
+  if (!expect(mockCommands == sentDimmed, "the touch that woke a dimmed panel sent a command")) return 1;
+
+  if (!sleep_shots(dir)) return 1;
 
   // Every notice the panel can show: each command with each kind of answer, each wording once.
   struct Notice {

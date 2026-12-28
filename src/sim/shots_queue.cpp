@@ -287,9 +287,7 @@ bool queue_shots(const std::string &dir)
 
   // Left alone: the job gives way to the list.
   tap(disp, label_target("Hugo Turns 2"));
-  restAfterMs = 300;
   spin(65000);
-  restAfterMs = 0;
   if (!shot("queue-dimmed")) return false;
   tap(disp, label_target("Hugo Turns 2")); // wakes the panel and opens the job
   if (!shot("queue-woken")) return false;

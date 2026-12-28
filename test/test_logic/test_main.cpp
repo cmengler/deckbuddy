@@ -21,5 +21,6 @@ int main()
   run_touch_tests();
   run_nfc_tests();
   run_navigator_tests();
+  run_screen_tests();
   return UNITY_END();
 }

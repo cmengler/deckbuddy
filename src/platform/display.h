@@ -3,6 +3,8 @@
 #include <Arduino.h>
 #include "platform/touch_cal.h"
 
+enum class Light : uint8_t { Bright, Dim, Off };
+
 void display_begin();              // starts the panel, touch and LVGL
 void display_loop();               // call often from loop(); runs LVGL
 bool display_touched();            // true while a finger is on the screen

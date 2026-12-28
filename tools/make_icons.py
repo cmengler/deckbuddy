@@ -7,7 +7,7 @@ Handles the path commands these icons use (M L H V C S A Z, either case); not a 
 
 Most icons are Google's Material Icons, Apache License 2.0 (see tools/icons/LICENSE.txt).
 print.svg and nfc.svg are the outline icons from the 480 home mockup. queue, trash, edit, the arrows, users,
-clock, calendar, rotate_ccw, chevron_right, close and check are Lucide icons, ISC License (see tools/icons/LUCIDE-LICENSE.txt).
+clock, calendar, rotate_ccw, chevron_right, settings, moon, close and check are Lucide icons, ISC License (see tools/icons/LUCIDE-LICENSE.txt).
 
 Run from anywhere:  python3 tools/make_icons.py
 """
@@ -47,7 +47,8 @@ ICONS = {
     "icon_clock_sm": ("clock.svg", 16),
     "icon_calendar": ("calendar.svg", 30),
     "icon_reread": ("rotate_ccw.svg", 20),
-    "icon_restart": ("rotate_ccw.svg", 32),
+    "icon_settings": ("settings.svg", 32),
+    "icon_moon": ("moon.svg", 22),
     "icon_close": ("close.svg", 20),
     "icon_check": ("check.svg", 28),
     "icon_check_sm": ("check.svg", 16),
@@ -326,7 +327,7 @@ def main():
         "// Modified: the SVG paths are rasterised into 8-bit alpha masks.\n"
         "// logo: drawn for this project, with letters from Fredoka, SIL Open Font License 1.1.\n"
         "// spool: drawn for this project. print and nfc: outline icons from the 480 home mockup.\n"
-        "// queue, trash, edit, arrows, users, clock, calendar, rotate_ccw, chevron_right, close, check: Lucide, ISC License, see tools/icons/LUCIDE-LICENSE.txt.\n"
+        "// queue, trash, edit, arrows, users, clock, calendar, rotate_ccw, chevron_right, settings, moon, close, check: Lucide, ISC License, see tools/icons/LUCIDE-LICENSE.txt.\n"
         '#include "ui/icons.h"\n'
     ]
     for name, (file, size) in (ICONS | LOGO).items():

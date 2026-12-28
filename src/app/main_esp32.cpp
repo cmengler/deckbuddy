@@ -10,6 +10,7 @@
 #include "features/setup/calibrate.h"
 #include "platform/display.h"
 #include "features/setup/messages.h"
+#include "platform/screen_prefs.h"
 #include "platform/settings.h"
 #include "features/setup/setup_web.h"
 #include "app/ui_app.h"
@@ -171,7 +172,8 @@ void setup()
   display_begin();
   ui_begin();
   settings_load();
-  // Asked for from the running panel (Reset Device, or "Open settings"): go straight there.
+  screen_prefs_load();
+  // Asked for from the running panel (Reset device, or "Open settings"): go straight there.
   const bool asked = settings_take_setup_request();
   // A new panel goes into setup anyway; asking it to touch the screen would only confuse.
   const bool offerSetup = settings.complete() && !asked;

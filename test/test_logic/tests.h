@@ -16,3 +16,4 @@ void run_setup_tests();
 void run_touch_tests();
 void run_nfc_tests();
 void run_navigator_tests();
+void run_screen_tests();

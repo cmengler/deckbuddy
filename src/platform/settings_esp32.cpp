@@ -1,4 +1,5 @@
 #include "platform/settings.h"
+#include "platform/screen_prefs.h"
 #include <Preferences.h>
 #include <ArduinoJson.h>
 
@@ -112,5 +113,31 @@ void settings_save_touch(const TouchCal &c)
   p.putBool("tswap", c.swap);
   p.putUChar("trot", ROTATION);
   p.putBool("tcal", true);
+  p.end();
+}
+
+void screen_prefs_load()
+{
+  Preferences p;
+  if (!p.begin(NS, true)) return;
+  ScreenPrefs s; // what was never saved is as usual
+  s.dim = p.getBool("sdim", s.dim);
+  s.off = p.getBool("soff", s.off);
+  s.wake = p.getBool("swake", s.wake);
+  s.dimAfter = p.getUShort("sdimt", s.dimAfter);
+  s.offAfter = p.getUShort("sofft", s.offAfter);
+  p.end();
+  screenPrefs = valid_screen_prefs(s);
+}
+
+void screen_prefs_save()
+{
+  Preferences p;
+  if (!p.begin(NS, false)) return;
+  p.putBool("sdim", screenPrefs.dim);
+  p.putBool("soff", screenPrefs.off);
+  p.putBool("swake", screenPrefs.wake);
+  p.putUShort("sdimt", screenPrefs.dimAfter);
+  p.putUShort("sofft", screenPrefs.offAfter);
   p.end();
 }
