@@ -5,10 +5,24 @@
   </picture>
 </h1>
 
+---
+
+> [!WARNING]
+> **Deckbuddy is under active development and isn't ready for production use.**
+>
+> Features may be incomplete or unstable, and can change without notice. Use it for testing,
+> development and tinkering only.
+
+---
+
 Deckbuddy is a 480×272 touch panel for your 3D printers. It connects to your
 [Bambuddy](https://github.com/maziggy/bambuddy) or
 [Printbuddy](https://github.com/vmhomelab/printbuddy) server over WiFi and shows printer status,
 the queue, and a few actions you want while standing at the machine.
+
+<p align="center">
+  <img src="assets/home.png" alt="The Home screen: the server's name and connection, and cards for Printers, Assign, Queue and Reset Device" width="480">
+</p>
 
 The firmware currently builds for the Guition JC4827W543 (ESP32-S3, 4.3″ 480×272). Capacitive
 (`jc4827w543c`) and resistive (`jc4827w543r`) boards share the display. The resistive board
