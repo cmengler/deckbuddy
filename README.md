@@ -26,24 +26,56 @@ the queue, and a few actions you want while standing at the machine.
 
 The firmware currently builds for the Guition JC4827W543 (ESP32-S3, 4.3″ 480×272). Capacitive
 (`jc4827w543c`) and resistive (`jc4827w543r`) boards share the display. The resistive board
-also has a PN532 NFC reader, used on the Assign screen.
-
-The screens start on Home: Bambuddy link, fleet counts, Printers, Assign, Queue and Settings. The
-spool on a printer's screen opens Assign for that printer: its slots and the spool in each. Tap one to
-assign, change or remove its spool, as many as you like in a row. Board pins and drivers are in
+also has a PN532 NFC reader, used on the Assign screen. Board pins and drivers are in
 [boards/README.md](boards/README.md).
 
-The wrench on a printer's screen opens Maintenance: its tasks, most urgent first. Tap one to
-see when it was last done and how often it repeats, and hold the button there to mark it done in
-Bambuddy.
+## Features
 
-The top of Home names the server the panel is connected to, Bambuddy or Printbuddy. The name comes from
-the server's `manifest.json`.
+**Home**
+- Shows the server's name (Bambuddy or Printbuddy), the connection, and how many printers are printing
+- Opens Printers, Assign, Queue and Settings
 
-Settings sets when the screen dims (after a minute, as it comes) and when it turns off (after five),
-and whether it lights up when a printer pauses, fails or finishes. Each can be switched off. A touch
-wakes a screen that is off and does nothing else. Screen off now turns it off at once. Hold Reset device
-to restart the panel into its WiFi and server setup. It erases nothing.
+**Printers**
+- Lists up to 16 printers with their state and print progress
+- Shows a print's progress, time left, layer, and nozzle, bed and chamber temperatures
+- Pauses, resumes or stops a print
+- Shows printer errors, and clears them once the print has stopped
+- Marks the plate as cleared, starts the next staged job, and resumes a queue held after a failed print
+- Asks how a print came out, when Bambuddy wants to know
+
+**Spool assignment**
+- Shows a printer's slots, with the spool in each and the grams left
+- Assigns, changes or removes the spool in a slot
+- Finds a spool by material, colour or the number written on it
+- Scans NFC tags on printers and spools (OpenSpool tags with a spool id), on the resistive board
+- Opens from Home, or from the spool on a printer's screen with that printer already chosen
+
+**Queue**
+- Lists the jobs for every printer: printing, next, waiting, staged or scheduled
+- Starts a staged job, moves a job up or down, or removes it
+- Edits a job that hasn't started:
+  - a specific printer, or any of the right model
+  - the slot for each filament, with a warning when the colour doesn't match
+  - as soon as possible, in its current place, or after a delay of up to 30 days
+  - only after a successful print, power off when done, and ask for the outcome
+
+**Maintenance**
+- Lists a printer's tasks, most urgent first, from the wrench on its screen, which counts those due or due soon
+- Shows when a task was last done and how often it repeats, and marks it done
+
+**Screen and device settings**
+- Dims the screen after 30 seconds to 3 minutes (1 minute by default), or never
+- Turns the screen off after 5 to 30 minutes (5 by default), or never; the touch that wakes it presses nothing
+- Lights up when a printer pauses, fails or finishes, which can be switched off
+- Turns the screen off at once with **Screen off now**
+- Restarts into WiFi and server setup with **Reset device**, which erases nothing
+
+**Setup and updates**
+- Sets up WiFi and the server from a phone, with QR codes to scan
+- Calibrates touch on the resistive board
+- Updates the firmware from the panel's settings page
+
+Buttons marked with a hand, such as Stop and Remove, need to be held, so a stray touch doesn't set them off.
 
 ## Build and flash
 
