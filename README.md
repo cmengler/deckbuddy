@@ -77,6 +77,25 @@ also has a PN532 NFC reader, used on the Assign screen. Board pins and drivers a
 
 Buttons marked with a hand, such as Stop and Remove, need to be held, so a stray touch doesn't set them off.
 
+## 3D printed case
+
+The project includes a case you can print for the JC4827W543. A compartment on the back holds the
+PN532 NFC reader and tilts the screen toward you.
+
+<p align="center">
+  <img src="stl/deckbuddy_enclosure.png" alt="Exploded view of the case, from the top: front bezel, green accent trim, the display board, rear case and NFC compartment" width="640">
+</p>
+
+| File | What it is |
+| --- | --- |
+| [deckbuddy_enclosure.3mf](stl/deckbuddy_enclosure.3mf) | Bambu Studio project with all four parts on three build plates, set up for a Bambu Lab A1 and PLA |
+| [deckbuddy_front.stl](stl/deckbuddy_front.stl) | Front bezel, around the screen |
+| [deckbuddy_front_trim.stl](stl/deckbuddy_front_trim.stl) | Accent trim, between the bezel and the rear case |
+| [deckbuddy_back.stl](stl/deckbuddy_back.stl) | Rear case |
+| [deckbuddy_nfc_pod.stl](stl/deckbuddy_nfc_pod.stl) | NFC compartment |
+
+The case goes together with M3 and M2.5 screws and heat-set inserts.
+
 ## Build and flash
 
 Install [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/index.html).
