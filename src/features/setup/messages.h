@@ -21,7 +21,7 @@
 
 // On the loading screen too.
 #define MSG_CONNECTING_WIFI "Joining WiFi..."
-#define MSG_CONNECTING_BAMBUDDY "Asking Bambuddy..."
+#define MSG_CONNECTING_BAMBUDDY "Connecting..."
 
 // The settings page: a QR code that opens it with the code filled in, and the same to type.
 #define MSG_WEB_FIRST_TITLE "Bambuddy setup"

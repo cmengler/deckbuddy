@@ -383,7 +383,7 @@ static void draw_filament(lv_obj_t *b)
   const bool canPick = !draft.any && j.filamentsKnown && t.state == QueueState::Ready;
   head("Filament", !j.filamentsKnown ? "Bambuddy chooses the slots" : draft.any ? "Bambuddy matches the slots"
                    : canPick && !t.connected ? "Printer is off: slots as last seen"
-                   : canPick ? "Tap a row to change its slot" : t.state == QueueState::None ? "Asking Bambuddy..." : "Couldn't read the slots");
+                   : canPick ? "Tap a row to change its slot" : t.state == QueueState::None ? "Connecting..." : "Couldn't read the slots");
   if (!draft.any && j.filamentsKnown) {
     make_symbol(btnHead[1], box, "", reread_fire, 0, PAD + INNER_W - 40, PAD, 40, HEAD_H);
     lv_obj_center(ui_icon(btnHead[1].btn, &icon_reread, C_TEXT));

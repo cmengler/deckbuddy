@@ -175,7 +175,7 @@ bool poll_roster(Roster &r, FetchFn fetch, void *ctx, bool withStatus)
 
   // The rows and the roster being built are static, not on the stack. Sixteen cards are
   // several kilobytes, and this runs on the background task while an HTTP reply is parsed.
-  // Sitting on that task's stack rebooted the panel at "Asking Bambuddy...".
+  // Sitting on that task's stack rebooted the panel at "Connecting...".
   struct Row {
     int id;
     char name[24];

@@ -144,7 +144,7 @@ static void draw(const Snapshot &, const Roster &)
   if (roster.count) snprintf(line, sizeof(line), roster.count == 1 ? "%d printer" : "%d printers", roster.count);
   say(lblCount, line);
   ui_show(note, roster.count == 0);
-  if (roster.count == 0) note_say(note, roster.known ? "No printers." : "Asking Bambuddy...");
+  if (roster.count == 0) note_say(note, roster.known ? "No printers." : "Connecting...");
 
   for (int i = 0; i < PRINTER_PAGE; i++) {
     const bool on = i < w.count;
