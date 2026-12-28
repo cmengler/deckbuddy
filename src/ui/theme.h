@@ -36,7 +36,7 @@ static const uint32_t C_MISS_BG = 0x2A1D08, C_MISS_TEXT = 0xFFD9A0;             
 static const uint32_t C_STAGED_BG = 0x1C1733, C_STAGED_TEXT = 0xB39DFF;                         // waits to be started by hand
 static const uint32_t C_NEXT_OFF = 0x17233A; // a filled button that can't be pressed now
 static const uint32_t C_ROW_ON = 0x1B324E;   // C_ROW with the blue accent laid over it
-static const uint32_t C_LOGO = 0x00CFFD;     // the logo, on the loading screen
+static const uint32_t C_LOGO = 0x00CFFD;     // the logo, on the loading screen and Home
 static const uint32_t C_BRIGHT = 0xF2F5F9, C_WHITE = 0xFFFFFF;
 
 // ---- text, by role, the headings in order of size. ui/fonts.h gives the font of each.

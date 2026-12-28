@@ -6,9 +6,11 @@
 #include <vector>
 
 #include "bambuddy/poll_session.h"
+#include "features/home/home_text.h"
 
 static std::vector<std::string> steps; // the requests, and "(queue read)" when that was reported
 static bool listFails = false;
+static const char *manifest = R"({"name": "Printbuddy", "short_name": "PB", "icons": []})"; // null: a 404
 
 static int session_fetch(const char *path, JsonDocument &doc, const JsonDocument &filter, void *)
 {
@@ -17,6 +19,11 @@ static int session_fetch(const char *path, JsonDocument &doc, const JsonDocument
   if (p == "/api/v1/printers/") {
     if (listFails) return 503;
     deserializeJson(doc, R"([{"id": 4, "name": "A1", "model": "A1"}])", DeserializationOption::Filter(filter));
+    return 200;
+  }
+  if (p == "/manifest.json") {
+    if (!manifest) return 404;
+    deserializeJson(doc, manifest, DeserializationOption::Filter(filter));
     return 200;
   }
   if (p.find("/queue/") != std::string::npos) {
@@ -49,11 +56,12 @@ static void test_session_fleet_reads_the_queue_then_the_printers()
   listFails = false;
   session_watch_fleet(p, true);
   round_of(p, s);
-  TEST_ASSERT_EQUAL_size_t(4, steps.size());
+  TEST_ASSERT_EQUAL_size_t(5, steps.size());
   TEST_ASSERT_TRUE(steps[0].find("/api/v1/queue/") == 0);
   TEST_ASSERT_EQUAL_STRING("(queue read)", steps[1].c_str()); // shown before the printers are asked
   TEST_ASSERT_EQUAL_STRING("/api/v1/printers/", steps[2].c_str());
   TEST_ASSERT_EQUAL_STRING("/api/v1/printers/4/status", steps[3].c_str());
+  TEST_ASSERT_EQUAL_STRING("/manifest.json", steps[4].c_str()); // once: not in the rounds below
   TEST_ASSERT_EQUAL_UINT32(0, s.seq); // no printer is being read
 
   round_of(p, s, true); // the list has just been read
@@ -156,8 +164,71 @@ static void test_session_first_failed_list_counts_as_an_attempt()
   TEST_ASSERT_EQUAL_INT(1, p.roster.count);
 }
 
+static bool asked_for_the_name()
+{
+  for (const std::string &step : steps)
+    if (step == "/manifest.json") return true;
+  return false;
+}
+
+static void test_session_reads_the_servers_name()
+{
+  PollSession p;
+  Snapshot s;
+  const char *const printbuddy = manifest;
+  listFails = true;
+  now = 1000;
+  session_watch_fleet(p, false);
+  round_of(p, s);
+  TEST_ASSERT_FALSE(asked_for_the_name()); // the server isn't there
+  TEST_ASSERT_EQUAL_STRING("Deckbuddy", home_title(p.roster));
+
+  listFails = false;
+  round_of(p, s);
+  TEST_ASSERT_EQUAL_STRING("Printbuddy", home_title(p.roster));
+  now += 10 * ROSTER_NAMES_MS;
+  round_of(p, s);
+  TEST_ASSERT_FALSE(asked_for_the_name());
+  TEST_ASSERT_EQUAL_STRING("Printbuddy", home_title(p.roster)); // the new list keeps it
+
+  // It was away, and is another one now.
+  listFails = true;
+  round_of(p, s);
+  TEST_ASSERT_EQUAL_STRING("Printbuddy", home_title(p.roster));
+  listFails = false;
+  manifest = R"({"name": "Bambuddy"})";
+  round_of(p, s);
+  TEST_ASSERT_EQUAL_STRING("Bambuddy", home_title(p.roster));
+  manifest = printbuddy;
+}
+
+static void test_session_a_server_without_a_name_is_asked_once_a_minute()
+{
+  const char *const printbuddy = manifest;
+  for (const char *answer : {(const char *)nullptr, R"({"error": "Manifest not found"})", R"({"name": 5})"}) {
+    PollSession p;
+    Snapshot s;
+    listFails = false;
+    manifest = answer;
+    now = 1000;
+    session_watch_fleet(p, false);
+    round_of(p, s);
+    TEST_ASSERT_TRUE(asked_for_the_name());
+    TEST_ASSERT_TRUE(p.roster.known);
+    TEST_ASSERT_EQUAL_STRING("Deckbuddy", home_title(p.roster));
+    round_of(p, s);
+    TEST_ASSERT_FALSE(asked_for_the_name());
+    manifest = printbuddy;
+    now += ROSTER_NAMES_MS;
+    round_of(p, s);
+    TEST_ASSERT_EQUAL_STRING("Printbuddy", home_title(p.roster));
+  }
+}
+
 void run_poll_session_tests()
 {
+  RUN_TEST(test_session_reads_the_servers_name);
+  RUN_TEST(test_session_a_server_without_a_name_is_asked_once_a_minute);
   RUN_TEST(test_session_fleet_reads_the_queue_then_the_printers);
   RUN_TEST(test_session_another_printer_starts_empty);
   RUN_TEST(test_session_same_printer_keeps_its_status);

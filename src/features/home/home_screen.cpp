@@ -22,6 +22,8 @@
 static const int GAP = 8;
 static const int CARD_W = (INNER_W - GAP) / 2, CARD_H = (BODY_H - GAP) / 2; // two rows of two
 static const int CIRCLE = 56;
+static const int LOGO_Y = 9, NAMES_X = PAD + 36 + 10; // the logo is 36 square
+static const int LINK_W = 120;                        // kept free at the right for the connection
 enum { PRINTERS, ASSIGN, QUEUE, RESET, CARDS };
 
 static lv_obj_t *box, *lblTitle, *lblFleet, *dot, *lblLink;
@@ -115,16 +117,20 @@ static void build()
   if (box) return;
   box = make_screen();
 
+  lv_obj_set_pos(ui_icon(box, &logo_mark_sm, C_LOGO), print_px(PAD), print_px(LOGO_Y));
+
   lblTitle = lv_label_create(box);
   lv_obj_set_style_text_font(lblTitle, font_of(Text::Headline), 0);
   lv_obj_set_style_text_color(lblTitle, lv_color_hex(C_TEXT), 0);
-  lv_obj_set_pos(lblTitle, print_px(PAD), print_px(10));
-  lv_label_set_text(lblTitle, "Bambuddy");
+  lv_obj_set_pos(lblTitle, print_px(NAMES_X), print_px(6));
+  lv_obj_set_width(lblTitle, print_px(PAD + INNER_W - LINK_W - NAMES_X));
+  lv_label_set_long_mode(lblTitle, LV_LABEL_LONG_DOT);
+  lv_label_set_text(lblTitle, "");
 
   lblFleet = lv_label_create(box);
   lv_obj_set_style_text_font(lblFleet, font_of(Text::BodySmall), 0);
   lv_obj_set_style_text_color(lblFleet, lv_color_hex(C_PRINT_DIM), 0);
-  lv_obj_set_pos(lblFleet, print_px(PAD), print_px(36));
+  lv_obj_set_pos(lblFleet, print_px(NAMES_X), print_px(32));
   lv_label_set_text(lblFleet, "");
 
   lblLink = lv_label_create(box);
@@ -160,8 +166,9 @@ static void draw(const Snapshot &, const Roster &r)
   build();
   ui_show(box, true);
 
+  say(lblTitle, home_title(r));
   char fleet[40];
-  if (!r.known) snprintf(fleet, sizeof(fleet), "Asking Bambuddy...");
+  if (!r.known) snprintf(fleet, sizeof(fleet), "Asking the server...");
   else if (r.count == 1) snprintf(fleet, sizeof(fleet), "1 printer · %d printing", r.printing);
   else snprintf(fleet, sizeof(fleet), "%d printers · %d printing", r.count, r.printing);
   say(lblFleet, fleet);

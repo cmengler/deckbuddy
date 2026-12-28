@@ -31,10 +31,21 @@ bool session_select(PollSession &p, Snapshot &s, int printerId)
   return true;
 }
 
+// Once the server answers. It can come back as the other app, so it is asked again after it was
+// away; one that doesn't say is left alone for a minute.
+static void read_app_name(PollSession &p, FetchFn fetch, void *ctx)
+{
+  if (!p.appStale || (p.appAt && millis() - p.appAt < ROSTER_NAMES_MS)) return;
+  p.appStale = !poll_app_name(p.roster, fetch, ctx);
+  p.appAt = millis();
+}
+
 void session_read_roster(PollSession &p, FetchFn fetch, void *ctx, bool withStatus)
 {
   const bool first = !p.roster.attempted;
   const bool ok = poll_roster(p.roster, fetch, ctx, withStatus);
+  if (ok) read_app_name(p, fetch, ctx);
+  else p.appStale = true;
   if (ok || first) {
     p.roster.attempted = true;
     p.roster.seq++;

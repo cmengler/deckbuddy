@@ -88,6 +88,7 @@ static int run_window()
     home.count = 8;
     home.connected = 8;
     home.printing = 2;
+    snprintf(home.app, sizeof(home.app), "Bambuddy");
     for (int i = 0; i < home.count; i++) {
       home.printers[i].id = i + 1;
       snprintf(home.printers[i].name, sizeof(home.printers[i].name), "Printer %d", i + 1);

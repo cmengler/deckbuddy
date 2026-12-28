@@ -4,7 +4,7 @@
 #include <ArduinoJson.h>
 #include "bambuddy/response_json.h"
 
-// GETs `path` (starting with /api/v1), keeping only the fields in `filter`. Returns the HTTP
+// GETs `path` (after the base URL, starting with /), keeping only the fields in `filter`. Returns the HTTP
 // code, or a negative client error; `doc` is valid on 200.
 typedef int (*FetchFn)(const char *path, JsonDocument &doc, const JsonDocument &filter, void *ctx);
 

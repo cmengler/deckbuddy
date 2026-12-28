@@ -11,6 +11,8 @@ struct PollSession {
   bool fleet = false;
   bool wholeQueue = true; // with the fleet; Home, the first screen, counts the jobs
   uint32_t namesAt = 0;   // when the printer list was last read
+  bool appStale = true;   // the server's own name is to be read: at first, and after it was away
+  uint32_t appAt = 0;     // when it was last asked for; 0 for never
 };
 
 // From now on the fleet, and with `queue` every printer's jobs.
