@@ -273,14 +273,14 @@ int run_demo(const std::string &dir)
   demo_tap(SPOOL);
   spin(2200);
   caption("Tap a slot, then scan the spool's tag or pick it from a list.");
-  demo_tap(label_target("A3"));
+  demo_tap(button(LV_SYMBOL_RIGHT));
+  spin(600);
+  demo_tap(label_target("SLOT A3"));
   spin(1500);
   scan_spool(); // the red one, for the slot with red in it
   spin(1500);
   demo_tap(label_target("Assign to slot A3"));
-  spin(2000);
-  demo_tap(button(LV_SYMBOL_LEFT));
-  spin(1500);
+  spin(4500);
   demo_tap(button(LV_SYMBOL_LEFT));
 
   // Maintenance.

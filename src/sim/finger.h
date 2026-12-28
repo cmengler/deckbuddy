@@ -33,3 +33,4 @@ void scan_spool();
 lv_point_t label_target(const char *text);
 lv_point_t button(const char *text);
 bool shows(const char *text);
+bool notice_says(const char *text); // in the band over the header

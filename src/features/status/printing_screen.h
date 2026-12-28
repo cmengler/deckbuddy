@@ -5,8 +5,8 @@
 #include "bambuddy/model.h"
 
 void printing_draw(lv_obj_t *body, const Snapshot &s);
-// Taken away whenever this layout is not on screen: the filament and maintenance screens need
-// the memory, and both stay up with the status screen.
+// Taken away whenever this layout is not on screen: the printer spool and maintenance screens
+// need the memory, and both stay up with the status screen.
 void printing_drop();
 
 // Its card, which the paused screens show too: what the print is doing and the percent, the job,

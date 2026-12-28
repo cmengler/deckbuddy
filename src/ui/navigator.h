@@ -5,7 +5,7 @@
 #include "bambuddy/model.h"
 
 // In the order screens that were left are taken away.
-enum class ScreenId : uint8_t { Status, Maintenance, Filament, Printers, Home, Queue, Assign, Count };
+enum class ScreenId : uint8_t { Status, Maintenance, Printers, Home, Queue, PrinterSpool, Count };
 
 // What a screen does when it is moved to and from. Any of them can be null.
 struct Screen {

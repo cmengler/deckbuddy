@@ -13,7 +13,7 @@ int main()
   run_poll_session_tests();
   run_status_tests();
   run_printers_tests();
-  run_filament_tests();
+  run_printer_spool_tests();
   run_maintenance_tests();
   run_queue_tests();
   run_job_edit_tests();

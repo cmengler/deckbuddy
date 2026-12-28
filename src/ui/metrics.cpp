@@ -1,4 +1,4 @@
-// Sizes for this screen: the unit grid still used by filament, maintenance, printers,
+// Sizes for this screen: the unit grid still used by maintenance, printers,
 // messages and calibration, and the Montserrat sizes those screens pick.
 #include "ui/metrics.h"
 #include "ui/fonts.h"
