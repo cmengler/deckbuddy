@@ -37,7 +37,7 @@ static TaskLook look_of(const lv_image_dsc_t *icon, const lv_image_dsc_t *bigIco
 
 const TaskLook &task_look(const Task &t)
 {
-  static const TaskLook looks[] = {look_of(&icon_wrench, &icon_wrench_md, C_PRINT_TRACK, C_PRINT_BG, C_PRINT_DIM),
+  static const TaskLook looks[] = {look_of(&icon_wrench, &icon_wrench_md, C_PRINT_TRACK, C_BG, C_PRINT_DIM),
                                    look_of(&icon_clock_sm, &icon_clock_md, C_PRINT_WRENCH, C_PRINT_LOST_BG, C_PRINT_PAUSE_TEXT),
                                    look_of(&icon_warn_sm, &icon_warn_md, C_PRINT_STOP, C_PRINT_ERR_BG, C_PRINT_STOP_TEXT)}; // by Task::level
   return looks[t.level];
@@ -147,7 +147,7 @@ static void build_card()
   lv_obj_set_flex_align(c, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
 
   lv_obj_t *due = card_row(c, 12);
-  ring = icon_ring(due, RING, {&icon_wrench_md, C_PRINT_BG, C_PRINT_TRACK, C_PRINT_DIM});
+  ring = icon_ring(due, RING, {&icon_wrench_md, C_BG, C_PRINT_TRACK, C_PRINT_DIM});
   lblDue = text(column(due, 0), Text::Headline, C_TEXT, "", true);
 
   bar = progress_bar(c);

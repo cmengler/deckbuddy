@@ -62,7 +62,7 @@ static void build_card(int i)
   const auto &look = looks[i];
   const int x = PAD + i % 2 * (CARD_W + GAP), y = TOP + i / 2 * (CARD_H + GAP);
   lv_obj_t *o = part(box, x, y, CARD_W, CARD_H);
-  paint(o, C_PRINT_CARD, C_PRINT_LINE, CARD_R);
+  paint(o, C_PRINT_CARD, C_PRINT_CARD, CARD_R);
   lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_add_event_cb(o, card_fire, LV_EVENT_CLICKED, (void *)(intptr_t)i);
   lv_obj_set_style_pad_hor(o, print_px(12), 0);

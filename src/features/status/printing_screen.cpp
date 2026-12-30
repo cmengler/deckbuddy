@@ -88,7 +88,7 @@ static void build(lv_obj_t *body)
   lv_obj_set_flex_align(card, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
   lv_obj_set_style_pad_hor(card, print_px(12), 0);
   lv_obj_set_style_pad_ver(card, print_px(10), 0);
-  paint(card, C_PRINT_CARD, C_PRINT_LINE, CARD_R);
+  paint(card, C_PRINT_CARD, C_PRINT_CARD, CARD_R);
   make_progress_card(progress, card);
   make_temperatures(temps, stack);
 }

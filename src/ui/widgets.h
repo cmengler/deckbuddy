@@ -14,5 +14,8 @@ const lv_font_t *ui_fit_font(const char *text, int widthPx, int maxLines, const 
 // An icon, in the given colour and at the size for this screen.
 lv_obj_t *ui_icon(lv_obj_t *parent, const lv_image_dsc_t *icon, uint32_t color);
 void ui_show(lv_obj_t *o, bool on);
+// Fill and border. A border of the fill's own colour is not drawn, since it would still change the
+// corners; its width keeps its room, so what is inside stays put when a border comes or goes.
+void ui_ground(lv_obj_t *o, uint32_t fill, uint32_t border);
 // How many lines `text` takes in `font` at `widthPx`. `widest`, when set, receives the widest line.
 int ui_text_lines(const char *text, const lv_font_t *font, int widthPx, int *widest = nullptr);

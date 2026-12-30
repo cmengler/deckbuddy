@@ -249,7 +249,7 @@ static void target_card(lv_obj_t *parent, int x, bool any, const char *title, co
   lv_obj_t *c = card(parent, x, 70, HALF, 86, picked);
   lv_obj_set_style_pad_hor(c, print_px(12), 0);
   in_a_row(c, 10);
-  icon_ring(c, 44, {any ? &icon_users : &icon_print, C_PRINT_BG, picked ? C_ACCENT : C_PRINT_TRACK, picked ? C_ACCENT : C_PRINT_WAIT});
+  icon_ring(c, 44, {any ? &icon_users : &icon_print, C_BG, picked ? C_ACCENT : C_PRINT_TRACK, picked ? C_ACCENT : C_PRINT_WAIT});
   lv_obj_t *names = column(c, 2);
   text(names, Text::Title, can ? C_TEXT : C_PRINT_OFF, title, true);
   text(names, Text::Caption, C_PRINT_DIM, sub, true);
@@ -308,8 +308,8 @@ static void draw_printers(lv_obj_t *b, const Roster &r)
     lv_obj_set_style_pad_hor(c, print_px(7), 0);
     in_a_row(c, 6);
     lv_obj_t *mark = part(c, 0, 0, 20, 20); // round: one can be chosen
-    paint(mark, picked ? C_ACCENT : C_PRINT_BG, picked ? C_ACCENT : C_PRINT_QUIET, 10);
-    if (picked) lv_obj_center(ui_icon(mark, &icon_check_sm, C_PRINT_BG));
+    paint(mark, picked ? C_ACCENT : C_BG, picked ? C_ACCENT : C_PRINT_QUIET, 10);
+    if (picked) lv_obj_center(ui_icon(mark, &icon_check_sm, C_BG));
     lv_obj_t *names = column(c, 1);
     text(names, Text::RowTitle, C_TEXT, p.name, true);
     text(names, Text::Caption, C_PRINT_DIM, p.model, true);
@@ -343,7 +343,7 @@ static void filament_row(lv_obj_t *b, int i, int y, int w, int h)
   in_a_row(chip, 8);
   const JobTray *tray = draft.any ? nullptr : tray_by_id(t, draft.tray[i]);
   if (draft.any || t.state != QueueState::Ready) {
-    paint(chip, C_PRINT_BG, C_PRINT_QUIET, 8);
+    paint(chip, C_BG, C_PRINT_QUIET, 8);
     lv_obj_t *l = text(chip, Text::Hint, C_PRINT_DIM,
                        draft.any ? "Matched when a printer takes the job"
                        : t.state == QueueState::None ? "Reading its slots..."

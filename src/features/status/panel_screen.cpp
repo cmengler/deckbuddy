@@ -142,7 +142,7 @@ void panel_create(lv_obj_t *mainBox)
   card = ui_plain(root);
   lv_obj_set_pos(card, 0, 0);
   lv_obj_set_size(card, lv_pct(100), print_px(CARD_H));
-  paint(card, C_PRINT_CARD, C_PRINT_LINE, CARD_R);
+  paint(card, C_PRINT_CARD, C_PRINT_CARD, CARD_R);
   lv_obj_set_style_pad_hor(card, print_px(12), 0);
   lv_obj_set_style_pad_ver(card, print_px(10), 0);
   lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
@@ -185,7 +185,7 @@ void panel_create(lv_obj_t *mainBox)
   lv_obj_set_size(offCircle, print_px(48), print_px(48));
   lv_obj_set_style_radius(offCircle, LV_RADIUS_CIRCLE, 0);
   lv_obj_set_style_border_width(offCircle, print_px(2), 0);
-  lv_obj_set_style_border_color(offCircle, lv_color_hex(C_PRINT_LINE), 0);
+  lv_obj_set_style_border_color(offCircle, lv_color_hex(C_PRINT_TRACK), 0);
   imgOff = ui_icon(offCircle, &icon_power, C_PRINT_WAIT);
   lv_obj_center(imgOff);
   lv_obj_t *offText = ui_plain(offRow);
@@ -289,7 +289,7 @@ void panel_create(lv_obj_t *mainBox)
   lv_obj_set_size(fullCircle, print_px(52), print_px(52));
   lv_obj_set_style_radius(fullCircle, LV_RADIUS_CIRCLE, 0);
   lv_obj_set_style_border_width(fullCircle, print_px(2), 0);
-  lv_obj_set_style_border_color(fullCircle, lv_color_hex(C_PRINT_LINE), 0);
+  lv_obj_set_style_border_color(fullCircle, lv_color_hex(C_PRINT_TRACK), 0);
   lv_obj_align(fullCircle, LV_ALIGN_TOP_MID, 0, print_px(48));
   imgFull = ui_icon(fullCircle, &icon_wifi_off, C_PRINT_WAIT);
   lv_obj_center(imgFull);

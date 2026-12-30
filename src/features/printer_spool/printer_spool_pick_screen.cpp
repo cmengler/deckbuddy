@@ -331,7 +331,7 @@ static void draw_number(lv_obj_t *b)
 
   const int padW = 252, w = INNER_W - padW - 8, showH = 48;
   lv_obj_t *c = card(b, 0, 0, w, BODY_H - showH - GAP, false);
-  if (v.exact) lv_obj_set_style_border_color(c, lv_color_hex(C_ACCENT), 0);
+  if (v.exact) ui_ground(c, C_PRINT_CARD, C_ACCENT);
   lv_obj_set_style_pad_hor(c, print_px(12), 0);
   lv_obj_set_flex_flow(c, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(c, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
@@ -346,7 +346,7 @@ static void draw_number(lv_obj_t *b)
   text(c, Text::Caption, v.missing ? C_PRINT_PAUSE_TEXT : C_PRINT_DIM, v.sub, true);
 
   lv_obj_t *show = part(b, 0, BODY_H - showH, w, showH);
-  paint(show, v.go ? C_PRINT_PAUSE : C_PRINT_BG, v.go ? C_PRINT_PAUSE : C_PRINT_TRACK, ROW_R);
+  paint(show, v.go ? C_PRINT_PAUSE : C_BG, v.go ? C_PRINT_PAUSE : C_PRINT_TRACK, ROW_R);
   lv_obj_center(text(show, Text::Button, v.go ? C_ON_ACCENT : C_PRINT_DIM, v.button));
   if (v.go) on_tap(show, number_show, 0);
 
@@ -355,7 +355,7 @@ static void draw_number(lv_obj_t *b)
   for (int i = 0; i < 12; i++) {
     lv_obj_t *k = card(b, INNER_W - padW + i % 3 * (keyW + GAP), i / 3 * (keyH + GAP), keyW, keyH, false);
     lv_obj_set_style_radius(k, print_px(ROW_R), 0);
-    if (keys[i] > 9) lv_obj_set_style_bg_color(k, lv_color_hex(C_PRINT_BG), 0);
+    if (keys[i] > 9) ui_ground(k, C_BG, C_PRINT_CARD);
     const char digit[] = {(char)('0' + keys[i]), 0};
     lv_obj_center(keys[i] == PAD_DELETE  ? ui_icon(k, &icon_backspace, C_PRINT_QUIET_TEXT)
                   : keys[i] == PAD_CLEAR ? text(k, Text::RowTitle, C_PRINT_QUIET_TEXT, "Clear")
