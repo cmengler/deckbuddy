@@ -31,11 +31,10 @@ lv_obj_t *part(lv_obj_t *parent, int x, int y, int w, int h)
 
 void paint(lv_obj_t *o, uint32_t bg, uint32_t border, int radius)
 {
-  lv_obj_set_style_bg_color(o, lv_color_hex(bg), 0);
+  ui_ground(o, bg, border);
   lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
   lv_obj_set_style_radius(o, print_px(radius), 0);
   lv_obj_set_style_border_width(o, print_px(BORDER), 0);
-  lv_obj_set_style_border_color(o, lv_color_hex(border), 0);
 }
 
 void in_a_row(lv_obj_t *o, int gap)

@@ -24,6 +24,7 @@ static void style_button(UiButton &b)
   lv_obj_set_style_bg_color(b.btn, lv_color_hex(bg), 0);
   lv_obj_set_style_border_width(b.btn, border ? px(2) : 0, 0);
   lv_obj_set_style_border_color(b.btn, lv_color_hex(border), 0);
+  lv_obj_set_style_border_opa(b.btn, LV_OPA_COVER, 0);
   lv_obj_set_style_text_color(b.label, lv_color_hex(text), 0);
   if (b.fill) lv_obj_set_style_bg_color(b.fill, lv_color_hex(fill), 0);
   b.heldInk = C_TEXT;

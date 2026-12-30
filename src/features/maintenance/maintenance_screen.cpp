@@ -196,9 +196,9 @@ void tasks_draw_badge(const Snapshot &s)
   bool warn = n > 0;
   lv_obj_set_style_image_recolor(wrenchImg, lv_color_hex(C_TEXT), 0);
   lv_obj_set_style_text_color(lblTasksCount, lv_color_hex(C_TEXT), 0);
-  lv_obj_set_style_bg_color(btnWrench.btn, lv_color_hex(warn ? C_PRINT_WRENCH : C_PRINT_CARD), 0);
+  const uint32_t fill = warn ? C_PRINT_WRENCH : C_PRINT_CARD;
+  ui_ground(btnWrench.btn, fill, fill);
   lv_obj_set_style_border_width(btnWrench.btn, warn ? 0 : print_px(2), 0);
-  lv_obj_set_style_border_color(btnWrench.btn, lv_color_hex(C_PRINT_LINE), 0);
 }
 
 const Screen maintenance_screen = {open, draw, close, tick, true};

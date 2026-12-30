@@ -12,8 +12,7 @@ IconRing icon_ring(lv_obj_t *parent, int size, const RingLook &look)
 
 void ring_look(const IconRing &r, const RingLook &look)
 {
-  lv_obj_set_style_border_color(r.circle, lv_color_hex(look.ring), 0);
-  lv_obj_set_style_bg_color(r.circle, lv_color_hex(look.ground), 0);
+  ui_ground(r.circle, look.ground, look.ring);
   lv_image_set_src(r.icon, look.icon);
   lv_obj_set_style_image_recolor(r.icon, lv_color_hex(look.ink), 0);
 }

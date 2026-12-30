@@ -79,6 +79,13 @@ lv_obj_t *ui_icon(lv_obj_t *parent, const lv_image_dsc_t *icon, uint32_t color)
   return img;
 }
 
+void ui_ground(lv_obj_t *o, uint32_t fill, uint32_t border)
+{
+  lv_obj_set_style_bg_color(o, lv_color_hex(fill), 0);
+  lv_obj_set_style_border_color(o, lv_color_hex(border), 0);
+  lv_obj_set_style_border_opa(o, border == fill ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
+}
+
 void ui_show(lv_obj_t *o, bool on)
 {
   if (on) lv_obj_remove_flag(o, LV_OBJ_FLAG_HIDDEN);

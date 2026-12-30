@@ -83,15 +83,16 @@ static void style_print_buttons()
       lv_obj_set_style_bg_opa(b.btn, LV_OPA_TRANSP, 0);
       lv_obj_set_style_border_width(b.btn, print_px(2), 0);
       lv_obj_set_style_border_color(b.btn, lv_color_hex(b.enabled ? C_PRINT_STOP : C_GREY), 0);
+      lv_obj_set_style_border_opa(b.btn, LV_OPA_COVER, 0);
       lv_obj_set_style_text_color(b.label, lv_color_hex(b.enabled ? C_PRINT_STOP_TEXT : C_DIM), 0);
       lv_obj_set_style_text_color(btnSym[i], lv_color_hex(b.enabled ? C_PRINT_STOP_TEXT : C_DIM), 0);
       lv_obj_set_style_image_recolor(btnHold[i], lv_color_hex(b.enabled ? C_PRINT_STOP_TEXT : C_DIM), 0);
       lv_obj_set_style_text_font(b.label, font_of(Text::Button), 0);
     } else {
       lv_obj_set_style_bg_opa(b.btn, LV_OPA_COVER, 0);
-      lv_obj_set_style_bg_color(b.btn, lv_color_hex(b.enabled ? C_PRINT_PAUSE : C_GREY), 0);
+      const uint32_t fill = b.enabled ? C_PRINT_PAUSE : C_GREY;
+      ui_ground(b.btn, fill, fill);
       lv_obj_set_style_border_width(b.btn, print_px(2), 0);
-      lv_obj_set_style_border_color(b.btn, lv_color_hex(b.enabled ? C_PRINT_PAUSE : C_GREY), 0);
       lv_obj_set_style_text_color(b.label, lv_color_hex(b.enabled ? C_ON_ACCENT : C_TEXT), 0);
       lv_obj_set_style_text_color(btnSym[i], lv_color_hex(b.enabled ? C_ON_ACCENT : C_TEXT), 0);
       lv_obj_set_style_text_font(b.label, font_of(Text::Button), 0);

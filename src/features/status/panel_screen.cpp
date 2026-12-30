@@ -142,7 +142,7 @@ void panel_create(lv_obj_t *mainBox)
   card = ui_plain(root);
   lv_obj_set_pos(card, 0, 0);
   lv_obj_set_size(card, lv_pct(100), print_px(CARD_H));
-  paint(card, C_PRINT_CARD, C_PRINT_LINE, CARD_R);
+  paint(card, C_PRINT_CARD, C_PRINT_CARD, CARD_R);
   lv_obj_set_style_pad_hor(card, print_px(12), 0);
   lv_obj_set_style_pad_ver(card, print_px(10), 0);
   lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);

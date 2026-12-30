@@ -284,8 +284,7 @@ static void build()
 static void draw_card(int i, bool filled)
 {
   lv_obj_t *c = emptyCard[i];
-  lv_obj_set_style_bg_color(c, lv_color_hex(filled ? C_PRINT_CARD : C_PRINT_BG), 0);
-  lv_obj_set_style_border_color(c, lv_color_hex(filled ? C_ACCENT : C_PRINT_QUIET), 0);
+  ui_ground(c, filled ? C_PRINT_CARD : C_PRINT_BG, filled ? C_ACCENT : C_PRINT_QUIET);
   ui_show(emptyNfc[i], !filled && drawnReader);
   ui_show(lblScan[i], !filled);
   ui_show(lblTap[i], !filled);
@@ -318,9 +317,8 @@ static void draw_tile(int i, const AssignTile &t, bool live)
   lv_obj_set_style_text_color(lblType[i], lv_color_hex(t.empty ? C_PRINT_DIM : C_TEXT), 0);
   paint(swatch[i], t.empty ? C_PRINT_CARD : t.rgb, C_CARET_OFF, 9);
   const uint32_t bg = t.assigned ? C_GOOD_BG : t.selected ? C_PICKED : C_PRINT_CARD;
-  const uint32_t line = t.assigned ? C_PRINT_OK : t.selected ? C_ACCENT : C_PRINT_LINE;
-  lv_obj_set_style_bg_color(tile[i], lv_color_hex(bg), 0);
-  lv_obj_set_style_border_color(tile[i], lv_color_hex(line), 0);
+  const uint32_t line = t.assigned ? C_PRINT_OK : t.selected ? C_ACCENT : bg;
+  ui_ground(tile[i], bg, line);
   if (live) lv_obj_add_flag(tile[i], LV_OBJ_FLAG_CLICKABLE);
   else lv_obj_remove_flag(tile[i], LV_OBJ_FLAG_CLICKABLE);
 }

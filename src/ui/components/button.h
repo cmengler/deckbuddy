@@ -13,7 +13,7 @@ struct IconButton {
 void ui_outline_button(UiButton &b, uint32_t border, uint32_t ink, Text style);
 void ui_fill_button(UiButton &b, uint32_t fill, uint32_t ink, Text style);
 void ui_place_icon(UiButton &b, lv_obj_t *icon, const lv_image_dsc_t *glyph, uint32_t color); // beside the words
-void quiet_look(UiButton &b, uint32_t ink); // dark with a thin border: Back, the page arrows, the moves
+void quiet_look(UiButton &b, uint32_t ink); // a dark fill, no border: Back, the page arrows, the moves
 
 void place_button(UiButton &b, int x, int y, int w, int h); // in mockup pixels
 void make_button(IconButton &k, lv_obj_t *parent, void (*fire)(UiButton &), int tag, int x, int y, int w, int h);

@@ -291,8 +291,7 @@ static void draw_list()
     if (i >= n) continue;
     const QueueItem &q = items[i];
     const bool printing = q.kind == QueueKind::Printing;
-    lv_obj_set_style_bg_color(row[i], lv_color_hex(printing ? C_INFO_BG : C_PRINT_CARD), 0);
-    lv_obj_set_style_border_color(row[i], lv_color_hex(printing ? C_INFO_LINE : C_PRINT_LINE), 0);
+    ui_ground(row[i], printing ? C_INFO_BG : C_PRINT_CARD, printing ? C_INFO_LINE : C_PRINT_CARD);
     snprintf(text, sizeof(text), "%d", w.first + i + 1);
     say(lblPlace[i], text);
     say(lblName[i], q.name);

@@ -3,10 +3,9 @@
 #include "ui/metrics.h"
 #include "ui/widgets.h"
 
-static void shape(UiButton &b, uint32_t border, uint32_t ink)
+static void shape(UiButton &b, uint32_t ink)
 {
   lv_obj_set_style_border_width(b.btn, print_px(BORDER), 0);
-  lv_obj_set_style_border_color(b.btn, lv_color_hex(border), 0);
   lv_obj_set_style_text_color(b.label, lv_color_hex(ink), 0);
   lv_obj_set_style_radius(b.btn, print_px(ROW_R), 0);
 }
@@ -20,15 +19,17 @@ static void words_of(UiButton &b, Text style)
 void ui_outline_button(UiButton &b, uint32_t border, uint32_t ink, Text style)
 {
   lv_obj_set_style_bg_opa(b.btn, LV_OPA_TRANSP, 0);
-  shape(b, border, ink);
+  lv_obj_set_style_border_color(b.btn, lv_color_hex(border), 0);
+  lv_obj_set_style_border_opa(b.btn, LV_OPA_COVER, 0);
+  shape(b, ink);
   words_of(b, style);
 }
 
 void ui_fill_button(UiButton &b, uint32_t fill, uint32_t ink, Text style)
 {
   lv_obj_set_style_bg_opa(b.btn, LV_OPA_COVER, 0);
-  lv_obj_set_style_bg_color(b.btn, lv_color_hex(fill), 0);
-  shape(b, fill, ink);
+  ui_ground(b.btn, fill, fill);
+  shape(b, ink);
   words_of(b, style);
   if (fill != C_ACCENT) return;
   // Light words can't be read on what the hold has yet to fill: they stay dark, on a lighter fill.
@@ -39,8 +40,8 @@ void ui_fill_button(UiButton &b, uint32_t fill, uint32_t ink, Text style)
 void quiet_look(UiButton &b, uint32_t ink)
 {
   lv_obj_set_style_bg_opa(b.btn, LV_OPA_COVER, 0);
-  lv_obj_set_style_bg_color(b.btn, lv_color_hex(C_PRINT_CARD), 0);
-  shape(b, C_PRINT_LINE, ink);
+  ui_ground(b.btn, C_PRINT_CARD, C_PRINT_CARD);
+  shape(b, ink);
 }
 
 void ui_place_icon(UiButton &b, lv_obj_t *icon, const lv_image_dsc_t *glyph, uint32_t color)

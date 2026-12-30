@@ -19,7 +19,7 @@ void make_temperatures(TemperatureRow &r, lv_obj_t *parent)
     lv_obj_set_flex_flow(o, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(o, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_hor(o, print_px(10), 0);
-    paint(o, C_PRINT_CARD, C_PRINT_LINE, ROW_R);
+    paint(o, C_PRINT_CARD, C_PRINT_CARD, ROW_R);
     text(o, Text::Caption, C_PRINT_DIM, names[i]);
     r.value[i] = text(o, Text::RowTitle, C_TEXT, "");
     lv_label_set_long_mode(r.value[i], LV_LABEL_LONG_CLIP);
