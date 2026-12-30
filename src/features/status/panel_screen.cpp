@@ -185,7 +185,7 @@ void panel_create(lv_obj_t *mainBox)
   lv_obj_set_size(offCircle, print_px(48), print_px(48));
   lv_obj_set_style_radius(offCircle, LV_RADIUS_CIRCLE, 0);
   lv_obj_set_style_border_width(offCircle, print_px(2), 0);
-  lv_obj_set_style_border_color(offCircle, lv_color_hex(C_PRINT_LINE), 0);
+  lv_obj_set_style_border_color(offCircle, lv_color_hex(C_PRINT_TRACK), 0);
   imgOff = ui_icon(offCircle, &icon_power, C_PRINT_WAIT);
   lv_obj_center(imgOff);
   lv_obj_t *offText = ui_plain(offRow);
@@ -289,7 +289,7 @@ void panel_create(lv_obj_t *mainBox)
   lv_obj_set_size(fullCircle, print_px(52), print_px(52));
   lv_obj_set_style_radius(fullCircle, LV_RADIUS_CIRCLE, 0);
   lv_obj_set_style_border_width(fullCircle, print_px(2), 0);
-  lv_obj_set_style_border_color(fullCircle, lv_color_hex(C_PRINT_LINE), 0);
+  lv_obj_set_style_border_color(fullCircle, lv_color_hex(C_PRINT_TRACK), 0);
   lv_obj_align(fullCircle, LV_ALIGN_TOP_MID, 0, print_px(48));
   imgFull = ui_icon(fullCircle, &icon_wifi_off, C_PRINT_WAIT);
   lv_obj_center(imgFull);
