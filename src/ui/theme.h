@@ -8,10 +8,11 @@
 //
 // The accent is the cyan of the logo: printing now, what is chosen, and the main button.
 static const uint32_t C_ACCENT = 0x00CFFD, C_ON_ACCENT = 0x0D1318;
-static const uint32_t C_BG = 0x101418, C_TEXT = 0xECEFF1, C_DIM = 0xA0A0A0;
+static const uint32_t C_TEXT = 0xECEFF1, C_DIM = 0xA0A0A0;
 // Disabled page and scroll carets. Darker than C_DIM so an unavailable arrow recedes.
 static const uint32_t C_CARET_OFF = 0x484848;
-// The wide printing screen, from its 480x272 mockup.
+// The wide printing screen, from its 480x272 mockup. C_PRINT_BG is behind every screen, and is
+// what shows for a moment between two of them.
 static const uint32_t C_PRINT_BG = 0x000000, C_PRINT_CARD = 0x101010;
 static const uint32_t C_PRINT_DIM = 0x8CA3AF, C_PRINT_AMBER = 0xE08A1E;
 static const uint32_t C_PRINT_PAUSE = C_ACCENT, C_PRINT_TRACK = 0x303030, C_PRINT_WRENCH = 0x8A4B05;

@@ -126,7 +126,6 @@ static lv_obj_t *row_of(lv_obj_t *parent, int gap)
 void status_create(void (*left)(lv_obj_t *header), void (*right)(lv_obj_t *header))
 {
   mainBox = ui_box(lv_screen_active());
-  lv_obj_set_style_bg_color(mainBox, lv_color_hex(C_PRINT_BG), 0);
 
   // Header: the printer's name takes what the buttons on both sides leave.
   header = row_of(mainBox, 8);

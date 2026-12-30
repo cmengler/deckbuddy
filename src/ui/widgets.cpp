@@ -17,7 +17,7 @@ lv_obj_t *ui_box(lv_obj_t *parent)
   lv_obj_set_size(b, ui.w, ui.h);
   // Solid, so a screen covers the one under it: the maintenance screen is still there for a
   // moment after it is closed (see nav_clear), and must not show through.
-  lv_obj_set_style_bg_color(b, lv_color_hex(C_BG), 0);
+  lv_obj_set_style_bg_color(b, lv_color_hex(C_PRINT_BG), 0);
   lv_obj_set_style_bg_opa(b, LV_OPA_COVER, 0);
   return b;
 }

@@ -23,7 +23,5 @@ Header make_header(lv_obj_t *screen, UiButton &back, const HeaderProps &p)
 
 lv_obj_t *make_screen()
 {
-  lv_obj_t *o = ui_box(lv_screen_active());
-  lv_obj_set_style_bg_color(o, lv_color_hex(C_PRINT_BG), 0);
-  return o;
+  return ui_box(lv_screen_active());
 }

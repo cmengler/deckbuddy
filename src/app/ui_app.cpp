@@ -61,7 +61,7 @@ void ui_begin()
   lv_obj_t *scr = lv_screen_active();
   ui_message_begin(cover);
   ui_layout_begin(lv_display_get_horizontal_resolution(nullptr), lv_display_get_vertical_resolution(nullptr));
-  lv_obj_set_style_bg_color(scr, lv_color_hex(C_BG), 0);
+  lv_obj_set_style_bg_color(scr, lv_color_hex(C_PRINT_BG), 0);
   lv_obj_remove_flag(scr, LV_OBJ_FLAG_SCROLLABLE);
 
   nav_begin(ui_redraw_soon);
