@@ -12,7 +12,7 @@ static const uint32_t C_BG = 0x101418, C_TEXT = 0xECEFF1, C_DIM = 0x90A4AE;
 // Disabled page and scroll carets. Darker than C_DIM so an unavailable arrow recedes.
 static const uint32_t C_CARET_OFF = 0x35505C;
 // The wide printing screen, from its 480x272 mockup.
-static const uint32_t C_PRINT_BG = 0x0B0F14, C_PRINT_CARD = 0x181818, C_PRINT_LINE = 0x282828;
+static const uint32_t C_PRINT_BG = 0x0B0F14, C_PRINT_CARD = 0x101418, C_PRINT_LINE = 0x202428;
 static const uint32_t C_PRINT_DIM = 0x8CA3AF, C_PRINT_AMBER = 0xE08A1E;
 static const uint32_t C_PRINT_PAUSE = C_ACCENT, C_PRINT_TRACK = 0x204050, C_PRINT_WRENCH = 0x8A4B05;
 static const uint32_t C_PRINT_STOP = 0xB3261E, C_PRINT_STOP_TEXT = 0xFF9A92;
