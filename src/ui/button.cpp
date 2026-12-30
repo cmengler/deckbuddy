@@ -13,11 +13,11 @@ static void style_button(UiButton &b)
   switch (b.kind) {
   case Kind::Go:      bg = C_GREEN; fill = C_FILL_GO; break;
   case Kind::Neutral: bg = C_BLUE;  fill = C_FILL_NEUTRAL; break;
-  case Kind::Stop:    bg = C_PRINT_BG; text = C_BAD_TEXT; fill = C_RED; border = C_RED; break;
+  case Kind::Stop:    bg = C_BG; text = C_BAD_TEXT; fill = C_RED; border = C_RED; break;
   case Kind::Quiet:   break;
   }
   if (!b.enabled) {
-    bg = b.kind == Kind::Stop ? C_PRINT_BG : C_ROW;
+    bg = b.kind == Kind::Stop ? C_BG : C_ROW;
     text = C_DIM;
     if (border) border = C_GREY;
   }

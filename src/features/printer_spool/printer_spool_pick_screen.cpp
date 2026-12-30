@@ -346,7 +346,7 @@ static void draw_number(lv_obj_t *b)
   text(c, Text::Caption, v.missing ? C_PRINT_PAUSE_TEXT : C_PRINT_DIM, v.sub, true);
 
   lv_obj_t *show = part(b, 0, BODY_H - showH, w, showH);
-  paint(show, v.go ? C_PRINT_PAUSE : C_PRINT_BG, v.go ? C_PRINT_PAUSE : C_PRINT_TRACK, ROW_R);
+  paint(show, v.go ? C_PRINT_PAUSE : C_BG, v.go ? C_PRINT_PAUSE : C_PRINT_TRACK, ROW_R);
   lv_obj_center(text(show, Text::Button, v.go ? C_ON_ACCENT : C_PRINT_DIM, v.button));
   if (v.go) on_tap(show, number_show, 0);
 
@@ -355,7 +355,7 @@ static void draw_number(lv_obj_t *b)
   for (int i = 0; i < 12; i++) {
     lv_obj_t *k = card(b, INNER_W - padW + i % 3 * (keyW + GAP), i / 3 * (keyH + GAP), keyW, keyH, false);
     lv_obj_set_style_radius(k, print_px(ROW_R), 0);
-    if (keys[i] > 9) ui_ground(k, C_PRINT_BG, C_PRINT_CARD);
+    if (keys[i] > 9) ui_ground(k, C_BG, C_PRINT_CARD);
     const char digit[] = {(char)('0' + keys[i]), 0};
     lv_obj_center(keys[i] == PAD_DELETE  ? ui_icon(k, &icon_backspace, C_PRINT_QUIET_TEXT)
                   : keys[i] == PAD_CLEAR ? text(k, Text::RowTitle, C_PRINT_QUIET_TEXT, "Clear")

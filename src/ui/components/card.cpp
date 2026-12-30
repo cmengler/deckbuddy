@@ -24,7 +24,7 @@ lv_obj_t *list_row(lv_obj_t *parent, int x, int y, int w, int h, int pad, int ga
 lv_obj_t *list_note(lv_obj_t *parent, const char *line, int h)
 {
   lv_obj_t *o = part(parent, 0, 0, INNER_W, h);
-  paint(o, C_PRINT_BG, C_PRINT_TRACK, CARD_R);
+  paint(o, C_BG, C_PRINT_TRACK, CARD_R);
   lv_obj_set_style_pad_hor(o, print_px(12), 0);
   lv_obj_t *l = middle(words(o, Text::Hint, C_PRINT_DIM));
   lv_label_set_text(l, line);

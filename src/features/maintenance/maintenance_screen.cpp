@@ -93,7 +93,7 @@ static void build_row(int i)
 {
   const int y = i * (ROW + GAP);
   lv_obj_t *r = taskRow[i] = list_row(listPane, 0, y, LIST_W, ROW, 10, 10);
-  taskRing[i] = icon_ring(r, 28, {&icon_wrench, C_PRINT_BG, C_PRINT_TRACK, C_PRINT_DIM});
+  taskRing[i] = icon_ring(r, 28, {&icon_wrench, C_BG, C_PRINT_TRACK, C_PRINT_DIM});
   lv_obj_t *names = column(r, 0);
   lblTaskName[i] = text(names, Text::RowTitle, C_TEXT, "", true);
   lblTaskDue[i] = text(names, Text::LabelSmall, C_PRINT_DIM, "", true);

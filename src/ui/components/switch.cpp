@@ -14,6 +14,6 @@ void switch_look(lv_obj_t *track, bool on)
   lv_obj_set_style_border_width(track, 0, 0);
   lv_obj_t *knob = lv_obj_get_child(track, 0);
   lv_obj_set_x(knob, print_px(on ? 23 : 3));
-  paint(knob, on ? C_PRINT_BG : C_PRINT_DIM, 0, 9);
+  paint(knob, on ? C_BG : C_PRINT_DIM, 0, 9);
   lv_obj_set_style_border_width(knob, 0, 0);
 }

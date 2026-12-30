@@ -249,7 +249,7 @@ static void build()
   lv_obj_center(spoolHole);
 
   slotArea = part(box, PAD, SLOTS_Y, INNER_W, SLOTS);
-  paint(slotArea, C_PRINT_BG, C_PRINT_TRACK, CARD_R);
+  paint(slotArea, C_BG, C_PRINT_TRACK, CARD_R);
   lblPlace = text(slotArea, Text::Hint, C_PRINT_OFF, "");
   lv_obj_center(lblPlace);
 
@@ -284,7 +284,7 @@ static void build()
 static void draw_card(int i, bool filled)
 {
   lv_obj_t *c = emptyCard[i];
-  ui_ground(c, filled ? C_PRINT_CARD : C_PRINT_BG, filled ? C_ACCENT : C_PRINT_QUIET);
+  ui_ground(c, filled ? C_PRINT_CARD : C_BG, filled ? C_ACCENT : C_PRINT_QUIET);
   ui_show(emptyNfc[i], !filled && drawnReader);
   ui_show(lblScan[i], !filled);
   ui_show(lblTap[i], !filled);
@@ -413,7 +413,7 @@ static void draw(const Snapshot &s, const Roster &r)
   lv_obj_set_width(assignBtn, print_px(INNER_W - left));
   say(assignLbl, in.inFlight ? "Assigning..." : v.button);
   const bool go = v.btn == AssignBtnStyle::Enabled;
-  paint(assignBtn, go ? C_PRINT_PAUSE : C_PRINT_BG, go ? C_PRINT_PAUSE : C_PRINT_TRACK, ROW_R);
+  paint(assignBtn, go ? C_PRINT_PAUSE : C_BG, go ? C_PRINT_PAUSE : C_PRINT_TRACK, ROW_R);
   lv_obj_set_style_text_color(assignLbl, lv_color_hex(go ? C_ON_ACCENT : C_PRINT_OFF), 0);
 }
 

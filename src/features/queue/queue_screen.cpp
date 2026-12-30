@@ -181,7 +181,7 @@ static void build_list()
 
     lv_obj_t *badge = part(r, 0, 0, 26, 26);
     lv_obj_set_style_radius(badge, print_px(13), 0);
-    lv_obj_set_style_bg_color(badge, lv_color_hex(C_PRINT_BG), 0);
+    lv_obj_set_style_bg_color(badge, lv_color_hex(C_BG), 0);
     lv_obj_set_style_bg_opa(badge, LV_OPA_COVER, 0);
     lblPlace[i] = words(badge, Text::Mark, C_PRINT_DIM);
     lv_obj_set_width(lblPlace[i], LV_SIZE_CONTENT);
